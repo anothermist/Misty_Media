@@ -8,3 +8,5 @@
 - [x] Persistent development documentation initialized.
 - [ ] Application implementation.
 - [x] Inspected Bridge and selected UI metrics.
+- [x] Cargo setup, metadata and config models, initial application discovery.
+- [ ] Slint interface and runtime integration.

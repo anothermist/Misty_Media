@@ -16,3 +16,8 @@
 Use the same Slint release and geometry as Bridge with a small independent
 theme. No dependency on the sibling checkout. Use a bounded message channel
 to bring worker results to the UI. Keep original paths in Rust.
+
+Use MediaInfo as enrichment and fallback. A missing FFmpeg stream index
+disables selection. PQ indicates HDR but does not prove HDR10. An untagged
+10-bit source stays Unknown. Desktop entries use gio launch and custom
+executables receive one absolute filename argument without a shell.

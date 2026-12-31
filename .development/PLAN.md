@@ -53,3 +53,13 @@ Update checkpoints before and after major changes.
 Commit each stable milestone.
 Keep the project resumable after session limits.
 Do not repeat completed research.
+
+## Acceptance checks
+
+- Test mixed streams, image preview, unknown metadata, Unicode paths and
+  corrupt settings. Inspect before launching. Never change MIME defaults.
+- Exercise real MPV with null outputs, manual stop and natural end.
+- Simulate HDR success, spawn failure, cancellation, contention and recovery.
+- Verify Delete only offers confirmed Trash for the interrupted original.
+- Check UI at multiple sizes, build, format, test and lint. Separate host
+  validation from checks still needed on a GNOME Wayland workstation.

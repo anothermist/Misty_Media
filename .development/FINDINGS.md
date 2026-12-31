@@ -36,3 +36,21 @@ Their exact paths have not been identified.
   #101010, #414141 and a system accent with #60cdff fallback.
 - The build host is separate from the desktop. Rust 1.101, MediaInfo,
   ffmpeg and ffprobe are available. There is no live GNOME session.
+
+## Playback and probes
+
+- MPV 0.40 accepted an inherited Unix socket pair on stdin via
+  --input-ipc-client=fd://0. With lavf, the generated MKV exposed video
+  (ff-index 0, ID 1) and audio (1, 1) and (2, 2) through track-list.
+  Match by type and ff-index. Never pass a Matroska ID as aid or sid.
+- Reference https://mpv.io/manual/stable/ (JSON IPC and track-list).
+- VLC 3 src/libvlc-module.c defines audio-track and sub-track and distinct ID
+  options. No runtime mapping verified. Standard MPRIS TrackList represents
+  the queue, not embedded streams. Never guess from player-global metadata.
+- Build host has system fontconfig runtime without pkg-config metadata.
+  A local build-only pkg-config entry points at the installed library.
+  Xvfb socket creation is unavailable. Use offscreen Slint rendering.
+- Clapper src/bin/clapper-app/clapper-app-application.c registers
+  --new-window and supports handing off to the primary GApplication.
+  It has no verified embedded-track selector. Do not supervise a desktop
+  handoff as if its process lifetime were the playback lifetime.
