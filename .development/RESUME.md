@@ -1,16 +1,6 @@
-# Resume Checkpoint
+# Resume checkpoint
 
-Stage: Project initialization complete.
-
-Next:
-1. Read all development documentation.
-2. Inspect Misty_Bridge source and Slint dependencies.
-3. Design application architecture.
-4. Initialize Cargo project.
-5. Begin implementation.
-
-No application code exists yet.
-No build or runtime tests have been performed.
-
-Use incremental commits and update this checkpoint
-throughout the development session.
+Stage 1 complete. Starting metadata and project build.
+Last upstream commit 22e591a. Changes in .development/.
+No tests yet. Desktop-specific checks require a real session.
+Next build the Rust crate, implement normalization and verify real probes.

@@ -7,3 +7,4 @@
 - [x] Reference UI files located.
 - [x] Persistent development documentation initialized.
 - [ ] Application implementation.
+- [x] Inspected Bridge and selected UI metrics.
