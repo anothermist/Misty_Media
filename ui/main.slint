@@ -126,7 +126,7 @@ export component MainWindow inherits Window {
                         HorizontalLayout {
                             height: Theme.row; spacing: 8px;
                             Head { text: "Audio    " + root.audio.length; }
-                            Muted { text: root.launchers[root.slot].tracks ? "MPV track selection" : "Selection requires MPV"; horizontal-alignment: right; }
+                            Muted { text: root.launchers[root.slot].tracks ? root.launchers[root.slot].label + " track selection" : "No track control for this launcher"; horizontal-alignment: right; }
                             Button { width: 70px; text: "Auto"; checkable: false; primary: root.aid == -1; enabled: root.tracks-ok; clicked => { root.aid = -1; } }
                         }
                         if root.audio.length > 0: StreamLine { header: true; }

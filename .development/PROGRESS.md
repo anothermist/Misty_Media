@@ -24,3 +24,7 @@
   preview, JPEG EXIF, FLAC, malformed input and isolated GIO Trash.
 - [x] Formatting and Clippy with warnings denied passed.
 - [x] Usage guide and actual offscreen Slint renders included.
+- [x] VLC 3 Matroska adapter with order validation and real decoder tests.
+- [x] All 22 extended tests passed after adding VLC support.
+- [x] Release binary built, installed in a temporary home and verified
+  against the build output. A pre-existing mimeapps.list was unchanged.

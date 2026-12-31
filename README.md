@@ -18,8 +18,8 @@ rendering. The file chooser uses the desktop portal.
 - Install FFmpeg (including ffprobe) and MediaInfo CLI for complete inspection.
   Either probe can supply partial information. FFmpeg creates image previews.
   ExifTool adds EXIF and embedded color profile details when available.
-- Install your preferred players and viewers. MPV provides interactive track
-  selection. GIO handles desktop entries and Trash.
+- Install your preferred players and viewers. MPV supports interactive track
+  selection. VLC supports verified Matroska layouts. GIO handles desktop entries and Trash.
 
 From the checkout, start the inspector with the following commands.
 
@@ -62,16 +62,20 @@ Shell fragments and tilde expansion are unsupported.
 | --- | --- | --- |
 | MPV | Private JSON IPC, position, duration, hardware decode, dropped frames, tracks and end reason | Yes |
 | Clapper | New window and process output. It can forward files to another instance | No |
-| VLC | Dedicated process with exit on completion, output and Stop | Yes |
+| VLC | Matroska track selection, process output, Stop and exit on completion | Yes |
 | Desktop entry | GIO handoff with no reliable ownership of playback | No |
 | Foreground executable | Process output, exit status and Stop | Yes for video |
 
-Click the MPV name to activate its controls. Choose one row per stream type,
-**Auto** for the player default or **Off** for subtitles. These selections
-apply to the MPV adapter. Explicit requests use the lavf demuxer and a
-paused start. Playback resumes after MPV accepts its own track IDs matched by
-type and FFmpeg index. Ambiguous mappings fail with an error. Other players
-retain their own defaults.
+Click the player name to activate its controls. Choose one row per stream type,
+**Auto** for the player default or **Off** for subtitles.
+
+MPV uses the lavf demuxer and a paused start for explicit requests. Playback resumes after MPV accepts its own track IDs matched by
+type and FFmpeg index. Ambiguous mappings fail with an error.
+
+VLC controls are enabled for Matroska files when MediaInfo and ffprobe
+agree on the order of identified audio and subtitle streams. VLC uses the
+position within each type. The adapter was tested with VLC 3.0.24. Other
+launchers retain their defaults.
 
 The console keeps up to 400 lines and 64 KiB of text. Excess messages may be
 dropped during heavy output. **Copy** uses the desktop clipboard. After an
@@ -116,8 +120,10 @@ cargo test --locked -- --include-ignored
 cargo build --locked
 ```
 
-The extended tests use FFmpeg, MediaInfo, ExifTool, GIO and MPV with null
-audio and video outputs. They create disposable media and mock scripts.
+The extended tests use FFmpeg, MediaInfo, ExifTool, GIO, GNU timeout, MPV
+and VLC 3 with dummy audio and video outputs. To run the extended set on
+a system without VLC or ExifTool, use
+`cargo test --locked -- --include-ignored --skip real_vlc_mkv --skip embedded_exif`. They create disposable media and mock scripts.
 The Trash test uses its own temporary home. No hardware HDR commands or
 user scripts are needed. See [.development/RESUME.md](.development/RESUME.md)
 for validation and remaining workstation checks.

@@ -28,3 +28,8 @@ directory with a nonblocking file lock and a persistent pending marker.
 Manual Disable under the same lock clears an abandoned marker. Never
 execute a recovered command automatically at startup. Desktop handoffs
 cannot establish ownership of playback, so automatic HDR refuses them.
+
+Use VLC type-specific ordinals for Matroska streams only when the two
+probes agree. Reject selections with missing stream indices. Keep the
+Clapper adapter on its own player defaults. Its application instance may
+outlive the launcher process and cannot reliably own automatic HDR.

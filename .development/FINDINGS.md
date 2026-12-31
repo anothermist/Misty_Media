@@ -72,3 +72,12 @@ accepted subtitle Off, observed progress and enabled Delete only after Stop.
 Replacing that file before confirmation was rejected. The isolated GIO
 test verified the original test bytes in Trash. ExifTool 13.25 extracted
 the expected camera model from a generated JPEG.
+
+## VLC verification
+
+VLC 3.0.24 with dummy output and a generated Matroska sample switched
+from AAC and SRT to FLAC and ASS using per-type zero-based ordinals.
+The decoder log showed faad/subsdec for 0/0 and flac/libass for 1/1.
+With --no-spu, no subtitle decoder was created. This only verifies
+Matroska sample order. Gate controls on both probes agreeing.
+Clapper was present for icon discovery but GTK could not open a display.

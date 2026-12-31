@@ -307,3 +307,68 @@ fn embedded_exif() {
             .any(|(g, k, v)| g == "Image metadata" && k == "Model" && v == "Test camera")
     );
 }
+
+#[test]
+#[ignore = "Requires VLC 3 with Matroska, FLAC, ASS and dummy outputs"]
+fn real_vlc_mkv() {
+    let f = Fixture::new("vlc");
+    let file = f.root.join("Mixed tracks.mkv");
+    let subs = f.root.join("text.srt");
+    fs::write(&subs, "1\n00:00:00,000 --> 00:00:00,500\nExample\n").unwrap();
+    assert!(
+        Command::new("ffmpeg")
+            .args([
+                "-loglevel",
+                "error",
+                "-f",
+                "lavfi",
+                "-i",
+                "testsrc2=s=320x180:d=1",
+                "-f",
+                "lavfi",
+                "-i",
+                "sine=d=1",
+                "-i"
+            ])
+            .arg(&subs)
+            .args([
+                "-map", "0", "-map", "1", "-map", "1", "-map", "2", "-map", "2", "-c:v", "mpeg4",
+                "-c:a:0", "aac", "-c:a:1", "flac", "-c:s:0", "srt", "-c:s:1", "ass"
+            ])
+            .arg(&file)
+            .status()
+            .unwrap()
+            .success()
+    );
+    let media = probe::inspect(&file).unwrap();
+    assert!(media.vlc_tracks);
+    for subtitle in [4, -2] {
+        let ids = misty_media::vlc::ordinals(&media, Selection { audio: 2, subtitle }).unwrap();
+        let mut cmd = Command::new("timeout");
+        cmd.args([
+            "12",
+            "vlc",
+            "-I",
+            "dummy",
+            "--aout=dummy",
+            "--vout=dummy",
+            "--ignore-config",
+            "--no-dbus",
+            "-vv",
+        ])
+        .env("HOME", &f.root)
+        .env("LC_ALL", "C")
+        .env("XDG_CONFIG_HOME", &f.root)
+        .env("XDG_DATA_HOME", &f.root);
+        misty_media::vlc::configure(&mut cmd, ids);
+        let out = cmd.arg(&file).output().unwrap();
+        let log = String::from_utf8_lossy(&out.stderr);
+        assert!(out.status.success() && log.contains("EOF reached"), "{log}");
+        assert!(log.contains("using audio decoder module \"flac\""), "{log}");
+        if subtitle == -2 {
+            assert!(!log.contains("using spu decoder module"), "{log}");
+        } else {
+            assert!(log.contains("using spu decoder module \"libass\""), "{log}");
+        }
+    }
+}

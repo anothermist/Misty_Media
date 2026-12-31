@@ -2,16 +2,16 @@ use super::{Entry, Launcher, MainWindow, Stream};
 use misty_media::{
     apps::{self, Adapter, App},
     config::Config,
-    media::{Kind, Media},
+    media::Media,
 };
 use slint::{Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecModel};
 
 fn model<T: 'static + Clone>(v: Vec<T>) -> ModelRc<T> {
     ModelRc::new(VecModel::from(v))
 }
-pub fn launchers(ui: &MainWindow, cfg: &Config, kind: Kind, apps: &[App]) {
+pub fn launchers(ui: &MainWindow, cfg: &Config, media: &Media, apps: &[App]) {
     let items: Vec<Launcher> = cfg
-        .slots(kind)
+        .slots(media.kind)
         .iter()
         .map(|key| {
             let app = apps::resolve(apps, key);
@@ -22,7 +22,9 @@ pub fn launchers(ui: &MainWindow, cfg: &Config, kind: Kind, apps: &[App]) {
                     .and_then(|p| Image::load_from_path(&p).ok())
                     .unwrap_or_default(),
                 available: app.available,
-                tracks: app.available && app.adapter == Adapter::Mpv,
+                tracks: app.available
+                    && (app.adapter == Adapter::Mpv
+                        || (app.adapter == Adapter::Vlc && media.vlc_tracks)),
             }
         })
         .collect();
@@ -126,18 +128,18 @@ pub(crate) mod tests {
     fn render_layouts() {
         platform::set_platform(Box::new(Offscreen)).unwrap();
         let ui = MainWindow::new().unwrap();
-        let ff = serde_json::json!({"format":{"format_name":"Matroska","duration":5741,"bit_rate":12766292},
+        let ff = serde_json::json!({"format":{"format_name":"matroska,webm","duration":5741,"bit_rate":12766292},
             "streams":[{"codec_type":"video","width":3840,"height":2160,"codec_name":"hevc","profile":"Main 10","bits_per_raw_sample":"10","avg_frame_rate":"24000/1001","color_transfer":"smpte2084","color_primaries":"bt2020"},
             {"index":1,"codec_type":"audio","codec_name":"eac3","sample_rate":48000,"channel_layout":"5.1","bit_rate":640000,"tags":{"language":"eng","title":"Original"},"disposition":{"default":1}},
             {"index":3,"codec_type":"audio","codec_name":"aac","sample_rate":48000,"channel_layout":"stereo","bit_rate":192000,"tags":{"language":"deu","title":"Commentary"}},
             {"index":4,"codec_type":"subtitle","codec_name":"subrip","tags":{"language":"eng","title":"English"},"disposition":{"hearing_impaired":1}}]});
-        let mi = serde_json::json!({"media":{"track":[{"@type":"Video","HDR_Format":"HDR10+"}]}});
+        let mi = serde_json::json!({"media":{"track":[{"@type":"General","Format":"Matroska"},{"@type":"Video","HDR_Format":"HDR10+"},{"@type":"Audio","StreamOrder":"1"},{"@type":"Audio","StreamOrder":"3"},{"@type":"Text","StreamOrder":"4"}]}});
         let name = "Aurora · Northern Lights.mkv";
         let m = misty_media::media::normalize(Path::new(name), 8589934592, &ff, &mi).unwrap();
         ui.set_filename(name.into());
-        let mut apps = apps::discover(Kind::Video);
+        let mut apps = apps::discover(m.kind);
         apps[0].available = true;
-        launchers(&ui, &Config::default(), Kind::Video, &apps);
+        launchers(&ui, &Config::default(), &m, &apps);
         show(&ui, &m);
         ui.show().unwrap();
         for (w, h, modal) in [

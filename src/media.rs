@@ -58,6 +58,7 @@ pub struct Media {
     pub size: String,
     pub details: Vec<(String, String, String)>,
     pub tracks: Vec<Track>,
+    pub vlc_tracks: bool,
     pub notes: Vec<String>,
     pub preview: Option<image::RgbaImage>,
 }
@@ -346,7 +347,27 @@ pub fn normalize(path: &Path, bytes: u64, ff: &Value, mi: &Value) -> Result<Medi
     } else {
         String::new()
     };
+    // A missing, reordered or unidentified stream could shift VLC ordinals.
+    let order_matches = |sub: bool, name: &str| {
+        let expected = tracks
+            .iter()
+            .filter(|t| t["@type"] == name)
+            .map(|t| val(&t["StreamOrder"]).parse::<i64>().ok());
+        rows.iter()
+            .filter(|t| t.sub == sub)
+            .map(|t| t.index)
+            .eq(expected)
+    };
+    let vlc_tracks = g["Format"] == "Matroska"
+        && val(&fmt["format_name"]).split(',').any(|v| v == "matroska")
+        && !rows.is_empty()
+        && rows
+            .iter()
+            .all(|t| t.index.is_some() && !t.codec.is_empty())
+        && order_matches(false, "Audio")
+        && order_matches(true, "Text");
     let mut data = Media {
+        vlc_tracks,
         kind,
         class: class(w, h).into(),
         pixels,

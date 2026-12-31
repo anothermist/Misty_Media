@@ -26,6 +26,7 @@ pub enum End {
 pub struct Request {
     pub file: PathBuf,
     pub app: App,
+    /// MPV uses FFmpeg indices. VLC requires validated per-type ordinals.
     pub selection: Selection,
     pub hdr_video: bool,
     pub settings: Hdr,
@@ -46,7 +47,7 @@ impl Request {
                 "Automatic HDR needs a dedicated process. Use MPV, VLC or a foreground script.",
             ));
         }
-        if self.selection.requested() && self.app.adapter != Adapter::Mpv {
+        if self.selection.requested() && !matches!(self.app.adapter, Adapter::Mpv | Adapter::Vlc) {
             return Err(io::Error::other("This launcher cannot select tracks"));
         }
         let mut cmd = if self.app.adapter == Adapter::Desktop {
@@ -64,14 +65,7 @@ impl Request {
                 ipc = Some(Ipc::attach(&mut cmd, self.selection)?);
                 cmd.arg("--");
             }
-            Adapter::Vlc => {
-                cmd.args([
-                    "--no-one-instance",
-                    "--play-and-exit",
-                    "--no-loop",
-                    "--no-repeat",
-                ]);
-            }
+            Adapter::Vlc => crate::vlc::configure(&mut cmd, self.selection),
             Adapter::Clapper => {
                 cmd.arg("--new-window");
             }

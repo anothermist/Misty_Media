@@ -154,13 +154,22 @@ impl State {
             return;
         }
         let app = apps::resolve(&current.apps, &self.cfg.slots(current.media.kind)[i]);
-        let selection = if app.adapter == Adapter::Mpv {
-            Selection {
-                audio: ui.get_aid(),
-                subtitle: ui.get_sid(),
+        let selected = Selection {
+            audio: ui.get_aid(),
+            subtitle: ui.get_sid(),
+        };
+        let selection = match app.adapter {
+            Adapter::Mpv => selected,
+            Adapter::Vlc if current.media.vlc_tracks => {
+                match misty_media::vlc::ordinals(&current.media, selected) {
+                    Ok(s) => s,
+                    Err(e) => {
+                        message(ui, &e.to_string());
+                        return;
+                    }
+                }
             }
-        } else {
-            Selection::default()
+            _ => Selection::default(),
         };
         let req = Request {
             file: current.path.clone(),
@@ -255,7 +264,7 @@ impl State {
         cfg.save(&self.dir).map_err(|e| e.to_string())?;
         self.cfg = cfg;
         if let Some(c) = &self.current {
-            view::launchers(ui, &self.cfg, c.media.kind, &c.apps);
+            view::launchers(ui, &self.cfg, &c.media, &c.apps);
             if ui.get_modal() == 1 {
                 ui.set_slot(self.editing as i32)
             }
@@ -325,7 +334,7 @@ impl State {
                 for note in &c.media.notes {
                     self.console.push(format!("[probe] {note}"), false)
                 }
-                view::launchers(ui, &self.cfg, c.media.kind, &c.apps);
+                view::launchers(ui, &self.cfg, &c.media, &c.apps);
                 view::show(ui, &c.media);
                 self.current = Some(c);
                 message(ui, "Ready")
