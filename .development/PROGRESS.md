@@ -17,3 +17,8 @@
 - [x] Five lifecycle tests including actual MPV 0.40 with null outputs.
 - [x] UI event loop, file picker, winit drops, script and launcher callbacks.
 - [x] Desktop integration validated in a temporary home. Debug build passed.
+- [x] Recovered the d8157a4 tree from GitHub and verified all 30 file hashes.
+- [x] Repeated the five parallel lifecycle tests 60 times after explicit
+  advisory unlock. All 300 checks passed.
+- [x] All 20 extended checks passed. Includes MPV playback and stop, image
+  preview, JPEG EXIF, FLAC, malformed input and isolated GIO Trash.

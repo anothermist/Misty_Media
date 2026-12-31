@@ -202,3 +202,108 @@ fn real_mpv() {
     }
     assert_eq!(f.events(), "on\noff\n");
 }
+
+#[test]
+#[ignore = "Requires FFmpeg and MediaInfo"]
+fn real_files() {
+    use misty_media::media::Kind;
+    let f = Fixture::new("files");
+    let photo = f.root.join("Sample image Ω.png");
+    image::RgbaImage::from_pixel(240, 160, image::Rgba([28, 30, 155, 95]))
+        .save(&photo)
+        .unwrap();
+    let m = probe::inspect(&photo).unwrap();
+    assert_eq!(m.kind, Kind::Image);
+    let preview = m.preview.unwrap();
+    assert_eq!(preview.dimensions(), (240, 160));
+    assert_eq!(m.pixels, "240 × 160");
+    assert!(
+        m.details
+            .iter()
+            .any(|(_, k, v)| k == "Alpha channel" && v == "Present")
+    );
+    let audio = f.root.join("audio ü.flac");
+    assert!(
+        Command::new("ffmpeg")
+            .args(["-loglevel", "error", "-f", "lavfi", "-i", "sine=d=1"])
+            .arg(&audio)
+            .status()
+            .unwrap()
+            .success()
+    );
+    let m = probe::inspect(&audio).unwrap();
+    assert_eq!(m.kind, Kind::Audio);
+    assert_eq!(m.tracks.len(), 1);
+    assert_eq!(m.codec, "FLAC");
+    assert!(!m.range.hdr());
+    let bad = f.root.join("broken.mp4");
+    fs::write(&bad, "This is not media").unwrap();
+    assert!(probe::inspect(&bad).is_err());
+}
+
+#[test]
+#[ignore = "Starts a subprocess with an isolated XDG Trash"]
+fn private_trash() {
+    use misty_media::files::FileStamp;
+    if std::env::var_os("MISTY_TRASH_CHILD").is_some() {
+        let dir = std::env::temp_dir().join(format!("private-file-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let file = dir.join("private ü.txt");
+        fs::write(&file, "test").unwrap();
+        FileStamp::read(&file).unwrap().trash().unwrap();
+        assert!(!file.exists());
+        fs::remove_dir(dir).unwrap();
+        return;
+    }
+    let f = Fixture::new("trash");
+    let output = Command::new(std::env::current_exe().unwrap())
+        .args(["--ignored", "--exact", "private_trash", "--nocapture"])
+        .env("MISTY_TRASH_CHILD", "1")
+        .env("HOME", &f.root)
+        .env("TMPDIR", &f.root)
+        .env("XDG_DATA_HOME", &f.root)
+        .env("GIO_USE_VFS", "local")
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(
+        fs::read_to_string(f.root.join("Trash/files/private ü.txt")).unwrap(),
+        "test"
+    );
+}
+#[test]
+fn unsupervised_hdr_is_rejected() {
+    let f = Fixture::new("handoff");
+    let mut req = f.req();
+    req.app.adapter = Adapter::Clapper;
+    assert!(req.run(&AtomicBool::new(false), &f.tx).is_err());
+    assert!(f.events().is_empty());
+}
+
+#[test]
+#[ignore = "Requires ExifTool, ffprobe and MediaInfo"]
+fn embedded_exif() {
+    let f = Fixture::new("exif");
+    let photo = f.root.join("with camera data.jpg");
+    image::RgbImage::from_pixel(60, 40, image::Rgb([10, 20, 30]))
+        .save(&photo)
+        .unwrap();
+    assert!(
+        Command::new("exiftool")
+            .args(["-overwrite_original", "-EXIF:Model=Test camera"])
+            .arg(&photo)
+            .status()
+            .unwrap()
+            .success()
+    );
+    let m = probe::inspect(&photo).unwrap();
+    assert!(
+        m.details
+            .iter()
+            .any(|(g, k, v)| g == "Image metadata" && k == "Model" && v == "Test camera")
+    );
+}

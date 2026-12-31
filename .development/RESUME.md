@@ -1,9 +1,9 @@
 # Resume checkpoint
 
-Stage 6. Last full application checkpoint d8157a4.
-Restored from GitHub with matching file and tree hashes. Changes in src/hdr.rs,
-src/process.rs, src/probe.rs, src/view.rs, src/console.rs, ui/main.slint,
-tests/lifecycle.rs and .development. Earlier debug build passed.
-Rebuilding and testing after the explicit unlock change. Run 60 repetitions
-of the lifecycle tests, extend file and controller tests, then repeat the
-full suite, Clippy and build. GNOME and hardware HDR remain unverified.
+Validation stage. Last GitHub implementation commit a858631.
+Changes in src/controller.rs, tests/lifecycle.rs and .development.
+All 20 tests passed including external checks, plus 60 repetitions of the
+five parallel lifecycle tests. Debug build and formatting passed. Next
+review strict Clippy, write the usage guide and attach the Slint screenshot.
+Pending manual checks include GNOME portal and drag and drop, the physical
+display, user scripts, Clapper and VLC.

@@ -480,3 +480,98 @@ pub fn run(path: Option<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
     state.borrow_mut().shutdown();
     Ok(result?)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use slint::Model;
+    use std::{fs, os::unix::fs::PermissionsExt, process::Command, time::Instant};
+
+    fn wait(state: &mut State, ui: &MainWindow) {
+        let started = Instant::now();
+        while state.job.is_some() {
+            assert!(started.elapsed() < Duration::from_secs(25));
+            state.tick(ui);
+            thread::sleep(Duration::from_millis(25));
+        }
+        state.tick(ui);
+    }
+    #[test]
+    #[ignore = "Requires external media tools including mpv"]
+    fn inspect_configure_stop_and_guard_trash() {
+        slint::platform::set_platform(Box::new(crate::view::tests::Offscreen)).unwrap();
+        let ui = MainWindow::new().unwrap();
+        let dir = std::env::temp_dir().join(format!("misty-controller-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let media = dir.join("Video ü.mkv");
+        assert!(
+            Command::new("ffmpeg")
+                .args([
+                    "-loglevel",
+                    "error",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "testsrc2=s=320x180:d=6",
+                    "-c:v",
+                    "mpeg4"
+                ])
+                .arg(&media)
+                .status()
+                .unwrap()
+                .success()
+        );
+        let mut state = State::new(dir.clone(), &ui);
+        state.open(&ui, media.clone());
+        wait(&mut state, &ui);
+        assert!(ui.get_ready());
+        assert!(!ui.get_playing());
+        assert!(!ui.get_can_delete());
+        assert_eq!(ui.get_launchers().row_count(), 3);
+        let script = dir.join("Test player");
+        fs::write(
+            &script,
+            "#!/bin/sh\nexec mpv --no-config --vo=null --ao=null \"$@\"\n",
+        )
+        .unwrap();
+        fs::set_permissions(&script, fs::Permissions::from_mode(0o700)).unwrap();
+        state.configure(&ui, 2);
+        ui.set_script(script.to_str().unwrap().into());
+        state.save(&ui).unwrap();
+        assert_eq!(
+            Config::load(&dir).unwrap().slots(Kind::Video)[2],
+            script.to_str().unwrap()
+        );
+        state.current.as_mut().unwrap().apps[0].program = script;
+        ui.set_sid(-2);
+        state.play(&ui, 0);
+        let start = Instant::now();
+        while ui.get_progress() <= 0.
+            && state.job.is_some()
+            && start.elapsed() < Duration::from_secs(8)
+        {
+            state.tick(&ui);
+            thread::sleep(Duration::from_millis(30))
+        }
+        assert!(ui.get_playing(), "{}", ui.get_console());
+        assert!(
+            ui.get_console().contains("Track selection accepted"),
+            "{}",
+            ui.get_console()
+        );
+        state.stop.store(true, Ordering::Relaxed);
+        wait(&mut state, &ui);
+        assert!(ui.get_can_delete(), "{}", ui.get_console());
+        assert!(media.is_file());
+        state.trash(&ui);
+        assert!(state.job.is_none());
+        fs::rename(&media, dir.join("original")).unwrap();
+        fs::write(&media, "different file").unwrap();
+        ui.set_modal(3);
+        state.trash(&ui);
+        wait(&mut state, &ui);
+        assert!(ui.get_problem().contains("changed"));
+        assert!(media.is_file());
+        fs::remove_dir_all(dir).unwrap();
+    }
+}

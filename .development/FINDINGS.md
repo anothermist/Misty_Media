@@ -65,3 +65,10 @@ Stress tests of the original HDR lifecycle had 5 intermittent failures in
 unlock before close. Retry only ETXTBSY on launch, never a nonzero exit.
 The 240 x 160 image test revealed unwanted preview upscaling. Bound each
 axis by its source size. Distinguish CRLF from progress rewrites.
+
+After the explicit unlock change, all 60 repetitions of the five parallel
+fixture tests passed. The real MPV test used null outputs. The controller
+accepted subtitle Off, observed progress and enabled Delete only after Stop.
+Replacing that file before confirmation was rejected. The isolated GIO
+test verified the original test bytes in Trash. ExifTool 13.25 extracted
+the expected camera model from a generated JPEG.
