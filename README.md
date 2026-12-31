@@ -1,0 +1,125 @@
+# Misty Media
+
+Inspect local video, audio and image files before choosing an application.
+The Rust and Slint window follows the compact OLED layout of Misty Bridge.
+Opening a file never starts playback or switches HDR.
+
+![Misty Media inspector with a sample UHD video](docs/inspector.png)
+
+Slint rendered this example from test metadata. Launcher availability and
+icons depend on the applications installed on your desktop.
+
+## Run on Linux
+
+Use a recent Rust toolchain with Cargo, a C linker, pkg-config and Fontconfig
+development files. Slint 1.19.1 uses winit with Wayland or X11 and software
+rendering. The file chooser uses the desktop portal.
+
+- Install FFmpeg (including ffprobe) and MediaInfo CLI for complete inspection.
+  Either probe can supply partial information. FFmpeg creates image previews.
+  ExifTool adds EXIF and embedded color profile details when available.
+- Install your preferred players and viewers. MPV provides interactive track
+  selection. GIO handles desktop entries and Trash.
+
+From the checkout, start the inspector with the following commands.
+
+```sh
+# Run on (DESKTOP)
+cargo build --locked
+cargo run --locked
+```
+
+Use **Open file**, drop a file onto the window or pass one or more local
+paths after `--`. Each command-line path opens its own inspector. Click a
+property value to read long text. Resolution classes use the longer and
+shorter raster edges to accommodate portraits and cropped films. The exact
+pixel size appears below the class. Unknown properties stay empty or show
+a dash.
+
+## Desktop integration
+
+```sh
+# Run on (DESKTOP)
+sh packaging/install.sh
+```
+
+This builds the release binary and installs it in `~/.local/bin` along with
+a per-user desktop entry and icon under the XDG data directory. Supply an
+existing executable as the first argument to skip compilation. For example,
+use `sh packaging/install.sh target/debug/misty-media` after a standard debug
+build. Choose **Open With → Misty Media** in Files. The installer leaves
+default applications unchanged.
+
+## Launchers and playback
+
+The three gears configure independent slots for video, audio and images.
+Select an application or enter an absolute path to a trusted executable.
+Clear the override to use the dropdown. The file is passed as one argument.
+A wrapper must run its player in the foreground, ideally with `exec`.
+Shell fragments and tilde expansion are unsupported.
+
+| Launcher | Control and feedback | Automatic HDR |
+| --- | --- | --- |
+| MPV | Private JSON IPC, position, duration, hardware decode, dropped frames, tracks and end reason | Yes |
+| Clapper | New window and process output. It can forward files to another instance | No |
+| VLC | Dedicated process with exit on completion, output and Stop | Yes |
+| Desktop entry | GIO handoff with no reliable ownership of playback | No |
+| Foreground executable | Process output, exit status and Stop | Yes for video |
+
+Click the MPV name to activate its controls. Choose one row per stream type,
+**Auto** for the player default or **Off** for subtitles. These selections
+apply to the MPV adapter. Explicit requests use the lavf demuxer and a
+paused start. Playback resumes after MPV accepts its own track IDs matched by
+type and FFmpeg index. Ambiguous mappings fail with an error. Other players
+retain their own defaults.
+
+The console keeps up to 400 lines and 64 KiB of text. Excess messages may be
+dropped during heavy output. **Copy** uses the desktop clipboard. After an
+interruption of supervised playback, **Delete** appears once the player
+exits. Confirm **Move to Trash** separately. The program checks for changes
+to the file since inspection, including replacement with a symlink. A failed
+Trash operation never falls back to permanent deletion.
+
+## HDR
+
+![HDR configuration dialog](docs/hdr.png)
+
+Under **HDR settings**, browse to two trusted executable scripts. They run
+without arguments and must return zero within 15 seconds. **Run** executes
+the selected script immediately, even before saving. Enable automatic
+switching only when both paths work. Manual runs are independent of playback.
+
+Automatic HDR is opt-in. PQ, HDR10, HDR10+, HLG and Dolby Vision trigger it for
+video. Ten-bit pixels and wide gamut alone do not. Unsupported handoffs are
+blocked when automatic switching would be required. Use MPV or a supervised
+foreground script in that case.
+
+An exclusive lock prevents competing automatic sessions. The disable script
+runs after completion, Stop, player failure, graceful application shutdown or
+a failed enable attempt that could have changed the display. Make both scripts
+idempotent. A power loss or forced kill can prevent cleanup. If the pending
+marker remains, check that playback has ended and click **Run** beside
+**Disable**. Successful cleanup clears the marker. The script exit status
+cannot prove that the physical display changed mode.
+
+Settings live in `$XDG_CONFIG_HOME/misty-media/settings.toml` with the usual
+`~/.config` fallback. Script paths, runtime locks and markers remain local.
+
+## Verify
+
+```sh
+# Run on (DESKTOP)
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+cargo test --locked -- --include-ignored
+cargo build --locked
+```
+
+The extended tests use FFmpeg, MediaInfo, ExifTool, GIO and MPV with null
+audio and video outputs. They create disposable media and mock scripts.
+The Trash test uses its own temporary home. No hardware HDR commands or
+user scripts are needed. See [.development/RESUME.md](.development/RESUME.md)
+for validation and remaining workstation checks.
+
+Licensed under GPL-3.0-only. See [LICENSE](LICENSE).

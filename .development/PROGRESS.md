@@ -22,3 +22,5 @@
   advisory unlock. All 300 checks passed.
 - [x] All 20 extended checks passed. Includes MPV playback and stop, image
   preview, JPEG EXIF, FLAC, malformed input and isolated GIO Trash.
+- [x] Formatting and Clippy with warnings denied passed.
+- [x] Usage guide and actual offscreen Slint renders included.

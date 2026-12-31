@@ -1,9 +1,9 @@
 # Resume checkpoint
 
-Validation stage. Last GitHub implementation commit a858631.
-Changes in src/controller.rs, tests/lifecycle.rs and .development.
-All 20 tests passed including external checks, plus 60 repetitions of the
-five parallel lifecycle tests. Debug build and formatting passed. Next
-review strict Clippy, write the usage guide and attach the Slint screenshot.
-Pending manual checks include GNOME portal and drag and drop, the physical
-display, user scripts, Clapper and VLC.
+Documentation stage. Most recent tested commit b546e4a.
+Changes in README.md, docs and .development.
+Debug build, cargo fmt --check, strict Clippy and the extended 20-test
+suite passed. All 60 repetitions of lifecycle tests passed. Release build
+in progress. Next stage a release installation in a disposable home and
+check desktop metadata, version and help. GNOME, Clapper, VLC and physical
+HDR operation remain unverified.
