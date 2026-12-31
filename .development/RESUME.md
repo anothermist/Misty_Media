@@ -1,9 +1,9 @@
 # Resume checkpoint
 
-Stage 5 complete. Starting full regression and documentation.
-Previous GitHub milestone a6c9c69. Changes in src/controller.rs, src/main.rs,
-ui/main.slint, packaging and .development. Cargo build and desktop-file-validate
-passed. The installer worked in an isolated home without writing mimeapps.list.
-Next run strict Clippy, combined tests, image, audio, stop and Trash checks,
-inspect latest UI renders, review edge cases and write README.
-No actual GNOME, HDR output or user script tests yet.
+Stage 6. Last full application checkpoint d8157a4.
+Restored from GitHub with matching file and tree hashes. Changes in src/hdr.rs,
+src/process.rs, src/probe.rs, src/view.rs, src/console.rs, ui/main.slint,
+tests/lifecycle.rs and .development. Earlier debug build passed.
+Rebuilding and testing after the explicit unlock change. Run 60 repetitions
+of the lifecycle tests, extend file and controller tests, then repeat the
+full suite, Clippy and build. GNOME and hardware HDR remain unverified.

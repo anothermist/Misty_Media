@@ -59,3 +59,9 @@ Real MPV 0.40 with --vo=null --ao=null accepted the second audio track
 and first subtitle on the generated MKV, reported position and EOF. The
 test uses stub HDR scripts. Failure, stop, duplicate ownership and stale
 marker recovery passed. Offscreen rendering exposed clipped multiline cells.
+
+Stress tests of the original HDR lifecycle had 5 intermittent failures in
+30 rounds. A fork may briefly inherit a duplicate lock descriptor. Explicitly
+unlock before close. Retry only ETXTBSY on launch, never a nonzero exit.
+The 240 x 160 image test revealed unwanted preview upscaling. Bound each
+axis by its source size. Distinguish CRLF from progress rewrites.

@@ -6,10 +6,10 @@
 - [x] Development environment inspected.
 - [x] Reference UI files located.
 - [x] Persistent development documentation initialized.
-- [ ] Application implementation.
+- [x] Application implementation.
 - [x] Inspected Bridge and selected UI metrics.
 - [x] Cargo setup, metadata and config models, initial application discovery.
-- [ ] Slint interface and runtime integration.
+- [x] Slint interface and runtime integration.
 - [x] Initial six library tests passed. Slint build passed after removing
   circular size bindings. Added a software-rendered layout test.
 - [x] Slint offscreen rendering at 1250x824 and 960x620, three dialogs.

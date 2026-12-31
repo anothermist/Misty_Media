@@ -17,7 +17,18 @@ impl Managed {
             .stderr(Stdio::piped())
             .process_group(0);
         log(tx, format!("$ {cmd:?}"));
-        let mut child = cmd.spawn()?;
+        // A concurrent fork may transiently inherit a writer of a freshly
+        // saved executable. ETXTBSY guarantees no program has started yet.
+        let mut retries = 3;
+        let mut child = loop {
+            match cmd.spawn() {
+                Err(e) if e.raw_os_error() == Some(libc::ETXTBSY) && retries > 0 => {
+                    retries -= 1;
+                    thread::sleep(Duration::from_millis(15));
+                }
+                result => break result?,
+            }
+        };
         capture(child.stdout.take().unwrap(), "out", tx.clone());
         capture(child.stderr.take().unwrap(), "err", tx.clone());
         Ok(Self {

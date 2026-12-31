@@ -45,6 +45,7 @@ pub fn capture(mut source: impl Read + Send + 'static, tag: &'static str, tx: Tx
     thread::spawn(move || {
         let mut pending = vec![];
         let mut escape = 0;
+        let mut returned = false;
         let mut block = [0u8; 2048];
         let flush = |data: &mut Vec<u8>, replace| {
             if data.is_empty() {
@@ -59,6 +60,13 @@ pub fn capture(mut source: impl Read + Send + 'static, tag: &'static str, tx: Tx
                 break;
             }
             for &b in &block[..n] {
+                if returned {
+                    flush(&mut pending, b != b'\n');
+                    returned = false;
+                    if b == b'\n' {
+                        continue;
+                    }
+                }
                 match (escape, b) {
                     (0, 27) => escape = 1,
                     (1, b'[') => escape = 2,
@@ -66,7 +74,8 @@ pub fn capture(mut source: impl Read + Send + 'static, tag: &'static str, tx: Tx
                     (1, _) | (2, 0x40..=0x7e) | (3, 7) | (4, b'\\') => escape = 0,
                     (3, 27) => escape = 4,
                     (4, _) => escape = 3,
-                    (0, b'\n' | b'\r') => flush(&mut pending, b == b'\r'),
+                    (0, b'\n') => flush(&mut pending, false),
+                    (0, b'\r') => returned = true,
                     (0, b'\t' | 32..=255) => pending.push(b),
                     _ => (),
                 }
@@ -81,7 +90,11 @@ pub fn capture(mut source: impl Read + Send + 'static, tag: &'static str, tx: Tx
 #[test]
 fn ansi_and_progress() {
     let (tx, rx) = std::sync::mpsc::sync_channel(20);
-    capture(&b"\x1b[32mstart\x1b[0m\n1%\r10%\r100%\nend"[..], "test", tx);
+    capture(
+        &b"\x1b[32mstart\x1b[0m\r\n1%\r10%\r100%\nend"[..],
+        "test",
+        tx,
+    );
     let mut c = Console::default();
     for ev in rx {
         if let Event::Line(s, b) = ev {

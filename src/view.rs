@@ -104,7 +104,7 @@ pub fn show(ui: &MainWindow, m: &Media) {
     ui.set_ready(true);
 }
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use slint::{
         ComponentHandle, PhysicalSize,
@@ -114,7 +114,7 @@ mod tests {
         },
     };
     use std::{path::Path, rc::Rc};
-    struct Offscreen;
+    pub(crate) struct Offscreen;
     impl platform::Platform for Offscreen {
         fn create_window_adapter(
             &self,
@@ -151,7 +151,14 @@ mod tests {
             ui.window().set_size(PhysicalSize::new(w, h));
             let pixels = ui.window().take_snapshot().unwrap();
             assert_eq!((pixels.width(), pixels.height()), (w, h));
-            assert!(pixels.as_bytes().chunks_exact(4).any(|c| c[0] > 100));
+            assert!(
+                pixels
+                    .as_bytes()
+                    .as_chunks::<4>()
+                    .0
+                    .iter()
+                    .any(|c| c[0] > 100)
+            );
             if let Some(dir) = std::env::var_os("MISTY_SNAPSHOTS") {
                 image::save_buffer(
                     Path::new(&dir).join(format!("{w}-{modal}.png")),

@@ -12,16 +12,29 @@ use std::{
     time::Duration,
 };
 
-fn lock(dir: &Path) -> io::Result<File> {
+struct Lock(File);
+impl Drop for Lock {
+    fn drop(&mut self) {
+        // A concurrent fork may briefly hold a duplicate descriptor.
+        // Release the advisory lock explicitly before closing our handle.
+        let _ = self.0.unlock();
+    }
+}
+fn lock(dir: &Path) -> io::Result<Lock> {
     fs::create_dir_all(dir)?;
     let file = File::options()
         .create(true)
         .truncate(false)
         .write(true)
         .open(dir.join("hdr.lock"))?;
-    file.try_lock()
-        .map_err(|_| io::Error::other("Another session owns HDR"))?;
-    Ok(file)
+    match file.try_lock() {
+        Ok(()) => (),
+        Err(fs::TryLockError::WouldBlock) => {
+            return Err(io::Error::other("Another session owns HDR"));
+        }
+        Err(fs::TryLockError::Error(e)) => return Err(e),
+    }
+    Ok(Lock(file))
 }
 pub fn pending(dir: &Path) -> bool {
     dir.join("hdr.pending").exists()
@@ -73,7 +86,7 @@ pub fn manual(dir: &Path, name: &str, enable: bool, tx: &Tx) -> io::Result<()> {
 }
 
 pub struct Session<'a> {
-    _lock: File,
+    _lock: Lock,
     marker: PathBuf,
     disable: &'a str,
     tx: &'a Tx,

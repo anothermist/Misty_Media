@@ -22,7 +22,7 @@ fn output(tool: &str, args: &[&str], path: &Path) -> Result<Vec<u8>, String> {
             "-frames:v",
             "1",
             "-vf",
-            "scale=640:480:force_original_aspect_ratio=decrease",
+            "scale='min(iw,960)':'min(ih,720)':force_original_aspect_ratio=decrease",
             "-f",
             "image2pipe",
             "-vcodec",

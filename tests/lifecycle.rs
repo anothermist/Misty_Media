@@ -88,11 +88,15 @@ fn cleanup_after_spawn_or_enable_failure() {
     let f = Fixture::new("failure");
     let r = f.req();
     fs::remove_file(&r.app.program).unwrap();
-    assert!(r.run(&AtomicBool::new(false), &f.tx).is_err());
+    assert_eq!(
+        r.run(&AtomicBool::new(false), &f.tx).unwrap_err().kind(),
+        std::io::ErrorKind::NotFound
+    );
     assert_eq!(f.events(), "on\noff\n");
     let mut r2 = f.req();
     r2.settings.enable = f.script("bad", "exit 7");
-    assert!(r2.run(&AtomicBool::new(false), &f.tx).is_err());
+    let err = r2.run(&AtomicBool::new(false), &f.tx).unwrap_err();
+    assert!(err.to_string().contains("exit status: 7"), "{err}");
     assert_eq!(f.events(), "on\noff\noff\n");
     assert!(!f.root.join("fake player.arg").exists());
 }
