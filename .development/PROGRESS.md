@@ -28,3 +28,6 @@
 - [x] All 22 extended tests passed after adding VLC support.
 - [x] Release binary built, installed in a temporary home and verified
   against the build output. A pre-existing mimeapps.list was unchanged.
+- [x] Final debug and release builds, 16 standard tests and all 22 extended
+  tests, formatting, strict Clippy and staging completed for 089a51a.
+- [ ] Verify target GNOME shell, display switching and Clapper window handoff.

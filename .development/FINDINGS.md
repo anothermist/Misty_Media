@@ -81,3 +81,10 @@ The decoder log showed faad/subsdec for 0/0 and flac/libass for 1/1.
 With --no-spu, no subtitle decoder was created. This only verifies
 Matroska sample order. Gate controls on both probes agreeing.
 Clapper was present for icon discovery but GTK could not open a display.
+
+The final debug and release builds share the locked dependency set. The
+staged release executable matched the compiled binary byte for byte.
+desktop-file-validate accepted the desktop entry. The cache included MKV,
+JPEG and MP3, and a pre-existing default association file stayed unchanged.
+The final UI screenshot includes MPV, Clapper and VLC icons discovered from
+the installed test packages. Clapper still needs a graphical session test.
