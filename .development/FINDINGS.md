@@ -54,3 +54,8 @@ Their exact paths have not been identified.
   --new-window and supports handing off to the primary GApplication.
   It has no verified embedded-track selector. Do not supervise a desktop
   handoff as if its process lifetime were the playback lifetime.
+
+Real MPV 0.40 with --vo=null --ao=null accepted the second audio track
+and first subtitle on the generated MKV, reported position and EOF. The
+test uses stub HDR scripts. Failure, stop, duplicate ownership and stale
+marker recovery passed. Offscreen rendering exposed clipped multiline cells.

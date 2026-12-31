@@ -1,5 +1,10 @@
 pub mod apps;
 pub mod config;
 pub mod console;
+pub mod files;
+pub mod hdr;
 pub mod media;
+pub mod mpv;
+pub mod playback;
 pub mod probe;
+mod process;

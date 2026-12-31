@@ -1,9 +1,9 @@
 # Resume checkpoint
 
-Stage 3. Slint panels, track tables, preview, launcher dialogs and console.
-Last GitHub milestone bec4898. Changes in ui, src/view.rs, src/main.rs,
-src/console.rs, src/lib.rs, Cargo files and .development.
-Six library tests passed. Initial Slint build succeeded.
-Offscreen test and seven library tests passed before layout polish.
-Next rerun render_layouts, wire callbacks, implement IPC and HDR lifecycle.
-Desktop, hardware HDR and default MIME associations remain untouched.
+Stage 4 finished. Starting UI controller and desktop integration.
+Previous GitHub milestone 27851b0. Changes in src/{mpv,hdr,files,process,
+playback,lib}.rs, tests/lifecycle.rs, ui/style.slint and .development.
+Five lifecycle tests passed, including MPV with null outputs. Eight unit
+tests and the offscreen render passed before adding the file guard.
+Next wire the controller, check full suite and address clipping.
+Real desktop, VLC, Clapper, hardware HDR and actual user scripts untested.

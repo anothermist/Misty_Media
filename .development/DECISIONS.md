@@ -21,3 +21,10 @@ Use MediaInfo as enrichment and fallback. A missing FFmpeg stream index
 disables selection. PQ indicates HDR but does not prove HDR10. An untagged
 10-bit source stays Unknown. Desktop entries use gio launch and custom
 executables receive one absolute filename argument without a shell.
+
+MPV uses a per-child socket pair and observes its own session. Resolve
+selected tracks while paused. Use one automatic HDR session per config
+directory with a nonblocking file lock and a persistent pending marker.
+Manual Disable under the same lock clears an abandoned marker. Never
+execute a recovered command automatically at startup. Desktop handoffs
+cannot establish ownership of playback, so automatic HDR refuses them.
