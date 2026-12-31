@@ -45,8 +45,10 @@ export component MainWindow inherits Window {
     in-out property <bool> auto-hdr;
     in-out property <string> problem;
     private property <bool> tracks-ok: root.ready && !root.busy && root.launchers[root.slot].tracks;
+    private property <string> expanded;
     private property <bool> normal: root.modal == 0 && !root.busy;
     callback open();
+    callback cancel();
     callback play(int);
     callback configure(int);
     callback save();
@@ -102,9 +104,9 @@ export component MainWindow inherits Window {
                                 Head { x: 9px; width: parent.width - 14px; text: e.group; }
                             }
                             HorizontalLayout {
-                                padding-left: 9px; padding-right: 6px; spacing: 6px; min-height: 25px;
+                                padding-left: 9px; padding-right: 6px; spacing: 6px; height: 25px;
                                 Muted { width: 123px; text: e.label; }
-                                Label { text: e.value; overflow: clip; wrap: char-wrap; horizontal-stretch: 1; }
+                                Rectangle { horizontal-stretch: 1; Label { text: e.value; } TouchArea { clicked => { root.expanded = e.label + "\n\n" + e.value; root.modal = 4; } } }
                             }
                         }
                     }
@@ -191,11 +193,11 @@ export component MainWindow inherits Window {
         background: #000b;
         TouchArea {}
         Panel {
-            width: 690px; height: root.modal == 2 ? 338px : root.modal == 1 ? 280px : 215px;
+            width: 690px; height: root.modal == 4 ? 330px : root.modal == 2 ? 338px : root.modal == 1 ? 280px : 215px;
             background: #111; border-color: #555;
             VerticalLayout {
                 padding: 20px; spacing: 10px;
-                Label { height: 32px; font-size: 19px; font-weight: 650; text: root.modal == 1 ? root.kind + " launcher" : root.modal == 2 ? "HDR settings" : "Move file to Trash?"; }
+                Label { height: 32px; font-size: 19px; font-weight: 650; text: root.modal == 1 ? root.kind + " launcher" : root.modal == 2 ? "HDR settings" : root.modal == 3 ? "Move file to Trash?" : "Property"; }
                 if root.modal == 1: VerticalLayout {
                     spacing: 8px;
                     Muted { text: "Installed applications"; height: 20px; }
@@ -225,11 +227,12 @@ export component MainWindow inherits Window {
                     Muted { text: root.hdr-status; }
                 }
                 if root.modal == 3: Label { text: root.filename; wrap: word-wrap; }
-                Label { text: root.problem; color: #ffa49c; height: 34px; wrap: word-wrap; }
+                if root.modal == 4: TextEdit { text: root.expanded; read-only: true; wrap: char-wrap; }
+                if root.modal != 4: Label { text: root.problem; color: #ffa49c; height: 34px; wrap: word-wrap; }
                 HorizontalLayout {
                     alignment: end; spacing: 8px;
-                    Button { text: "Cancel"; enabled: !root.busy; clicked => { root.modal = 0; } }
-                    Button { text: root.modal == 3 ? "Move to Trash" : "Save"; enabled: !root.busy; primary: root.modal != 3;
+                    Button { text: root.modal == 4 ? "Close" : "Cancel"; enabled: !root.busy; clicked => { root.cancel(); } }
+                    if root.modal != 4: Button { text: root.modal == 3 ? "Move to Trash" : "Save"; enabled: !root.busy; primary: root.modal != 3;
                         clicked => { if (root.modal == 3) { root.trash(); } else { root.save(); } } }
                 }
             }

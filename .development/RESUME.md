@@ -1,9 +1,9 @@
 # Resume checkpoint
 
-Stage 4 finished. Starting UI controller and desktop integration.
-Previous GitHub milestone 27851b0. Changes in src/{mpv,hdr,files,process,
-playback,lib}.rs, tests/lifecycle.rs, ui/style.slint and .development.
-Five lifecycle tests passed, including MPV with null outputs. Eight unit
-tests and the offscreen render passed before adding the file guard.
-Next wire the controller, check full suite and address clipping.
-Real desktop, VLC, Clapper, hardware HDR and actual user scripts untested.
+Stage 5 complete. Starting full regression and documentation.
+Previous GitHub milestone a6c9c69. Changes in src/controller.rs, src/main.rs,
+ui/main.slint, packaging and .development. Cargo build and desktop-file-validate
+passed. The installer worked in an isolated home without writing mimeapps.list.
+Next run strict Clippy, combined tests, image, audio, stop and Trash checks,
+inspect latest UI renders, review edge cases and write README.
+No actual GNOME, HDR output or user script tests yet.

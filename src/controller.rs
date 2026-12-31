@@ -1,0 +1,482 @@
+use crate::{MainWindow, view};
+use misty_media::{
+    apps::{self, Adapter, App},
+    config::{Config, Hdr},
+    console::{Console, Event, Tx},
+    files::FileStamp,
+    hdr,
+    media::{Kind, Media},
+    mpv::Selection,
+    playback::{End, Request},
+    probe,
+};
+use slint::{
+    ComponentHandle, Timer, TimerMode,
+    winit_030::{EventResult, WinitWindowAccessor, winit},
+};
+use std::{
+    cell::RefCell,
+    path::{Path, PathBuf},
+    rc::Rc,
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+        mpsc::{self, Receiver},
+    },
+    thread::{self, JoinHandle},
+    time::Duration,
+};
+
+struct Inspected {
+    path: PathBuf,
+    stamp: Option<FileStamp>,
+    media: Media,
+    apps: Vec<App>,
+}
+enum ResultView {
+    Media(Box<Inspected>),
+    Picked(i32, Option<PathBuf>),
+    Finished(End),
+    Manual,
+    Trashed,
+}
+type Job = JoinHandle<Result<ResultView, String>>;
+struct State {
+    dir: PathBuf,
+    cfg: Config,
+    current: Option<Box<Inspected>>,
+    editing: usize,
+    console: Console,
+    tx: Tx,
+    rx: Receiver<Event>,
+    job: Option<Job>,
+    stop: Arc<AtomicBool>,
+    needs_join: bool,
+}
+fn message(ui: &MainWindow, msg: &str) {
+    ui.set_status(msg.into());
+    if ui.get_modal() != 0 {
+        ui.set_problem(msg.into())
+    }
+}
+impl State {
+    fn new(dir: PathBuf, ui: &MainWindow) -> Self {
+        let (tx, rx) = mpsc::sync_channel(512);
+        let cfg = Config::load(&dir).unwrap_or_else(|e| {
+            let _ = tx.try_send(Event::Line(
+                format!("[settings] {e} · using defaults, original file preserved"),
+                false,
+            ));
+            Config::default()
+        });
+        ui.set_auto_hdr(cfg.hdr.auto);
+        if hdr::pending(&dir) {
+            let warn =
+                "HDR session pending. Check the display and use Run next to Disable if needed.";
+            ui.set_hdr_status(warn.into());
+            let _ = tx.try_send(Event::Line(warn.into(), false));
+        } else {
+            ui.set_hdr_status("No script has run in this session.".into());
+        }
+        Self {
+            dir,
+            cfg,
+            current: None,
+            editing: 0,
+            console: Console::default(),
+            tx,
+            rx,
+            job: None,
+            stop: Arc::new(AtomicBool::new(false)),
+            needs_join: false,
+        }
+    }
+    fn launch(
+        &mut self,
+        ui: &MainWindow,
+        join: bool,
+        task: impl FnOnce() -> Result<ResultView, String> + Send + 'static,
+    ) {
+        if self.job.is_some() {
+            return;
+        }
+        self.needs_join = join;
+        ui.set_busy(true);
+        ui.set_problem("".into());
+        self.job = Some(thread::spawn(task))
+    }
+    fn open(&mut self, ui: &MainWindow, path: PathBuf) {
+        if self.job.is_some() || ui.get_modal() != 0 {
+            return;
+        }
+        ui.set_ready(false);
+        ui.set_can_delete(false);
+        ui.set_telemetry("".into());
+        ui.set_progress(0.);
+        self.current = None;
+        ui.set_filename(
+            path.file_name()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .as_ref()
+                .into(),
+        );
+        message(ui, "Inspecting media…");
+        self.launch(ui, false, move || {
+            let path = std::path::absolute(path).map_err(|e| e.to_string())?;
+            let stamp = FileStamp::read(&path).ok();
+            let media = probe::inspect(&path)?;
+            let apps = apps::discover(media.kind);
+            Ok(ResultView::Media(Box::new(Inspected {
+                path,
+                stamp,
+                media,
+                apps,
+            })))
+        })
+    }
+    fn pick(&mut self, ui: &MainWindow, purpose: i32) {
+        self.launch(ui, false, move || {
+            let title = if purpose < 0 {
+                "Open media file"
+            } else {
+                "Choose an executable"
+            };
+            Ok(ResultView::Picked(
+                purpose,
+                rfd::FileDialog::new().set_title(title).pick_file(),
+            ))
+        })
+    }
+    fn play(&mut self, ui: &MainWindow, i: usize) {
+        let Some(current) = &self.current else { return };
+        if self.job.is_some() || i >= 3 || ui.get_modal() != 0 {
+            return;
+        }
+        let app = apps::resolve(&current.apps, &self.cfg.slots(current.media.kind)[i]);
+        let selection = if app.adapter == Adapter::Mpv {
+            Selection {
+                audio: ui.get_aid(),
+                subtitle: ui.get_sid(),
+            }
+        } else {
+            Selection::default()
+        };
+        let req = Request {
+            file: current.path.clone(),
+            app,
+            selection,
+            hdr_video: current.media.kind == Kind::Video && current.media.range.hdr(),
+            settings: self.cfg.hdr.clone(),
+            dir: self.dir.clone(),
+        };
+        let stamp = current.stamp.clone();
+        self.stop.store(false, Ordering::Relaxed);
+        let (stop, tx) = (self.stop.clone(), self.tx.clone());
+        ui.set_can_delete(false);
+        ui.set_telemetry("".into());
+        ui.set_progress(0.);
+        ui.set_playing(true);
+        message(ui, "Launching player…");
+        self.launch(ui, true, move || {
+            if let Some(stamp) = stamp {
+                stamp.verify().map_err(|e| e.to_string())?
+            }
+            req.run(&stop, &tx)
+                .map(ResultView::Finished)
+                .map_err(|e| e.to_string())
+        })
+    }
+    fn configure(&mut self, ui: &MainWindow, i: usize) {
+        let Some(c) = &self.current else { return };
+        let Some(key) = self.cfg.slots(c.media.kind).get(i) else {
+            return;
+        };
+        self.editing = i;
+        ui.set_problem("".into());
+        ui.set_choice(
+            c.apps
+                .iter()
+                .position(|a| a.key == *key)
+                .map_or(-1, |i| i as i32),
+        );
+        ui.set_script(if Path::new(key).is_absolute() {
+            key.as_str().into()
+        } else {
+            "".into()
+        });
+        ui.set_modal(1)
+    }
+    fn settings(&self, ui: &MainWindow) {
+        ui.set_auto_hdr(self.cfg.hdr.auto);
+        ui.set_enable_script(self.cfg.hdr.enable.as_str().into());
+        ui.set_disable_script(self.cfg.hdr.disable.as_str().into());
+        ui.set_problem("".into());
+        ui.set_modal(2)
+    }
+    fn save(&mut self, ui: &MainWindow) -> Result<(), String> {
+        // Reload to retain other slots changed by a second window.
+        let mut cfg = Config::load(&self.dir).map_err(|e| e.to_string())?;
+        match ui.get_modal() {
+            1 => {
+                let c = self.current.as_ref().ok_or("Open a file first")?;
+                let script = ui.get_script().to_string();
+                let key = if script.is_empty() {
+                    c.apps
+                        .get(ui.get_choice() as usize)
+                        .filter(|a| a.available)
+                        .ok_or("Choose an installed application")?
+                        .key
+                        .clone()
+                } else {
+                    if !apps::executable(Path::new(&script)) {
+                        return Err("Choose a valid executable path".into());
+                    }
+                    script
+                };
+                cfg.set(c.media.kind, self.editing, key);
+            }
+            2 => {
+                let hdr = Hdr {
+                    auto: ui.get_auto_hdr(),
+                    enable: ui.get_enable_script().to_string(),
+                    disable: ui.get_disable_script().to_string(),
+                };
+                if hdr.auto
+                    && (!apps::executable(Path::new(&hdr.enable))
+                        || !apps::executable(Path::new(&hdr.disable)))
+                {
+                    return Err("Automatic HDR needs two valid executable paths".into());
+                }
+                cfg.hdr = hdr;
+            }
+            _ => return Err("Invalid dialog".into()),
+        }
+        cfg.save(&self.dir).map_err(|e| e.to_string())?;
+        self.cfg = cfg;
+        if let Some(c) = &self.current {
+            view::launchers(ui, &self.cfg, c.media.kind, &c.apps);
+            if ui.get_modal() == 1 {
+                ui.set_slot(self.editing as i32)
+            }
+        }
+        ui.set_auto_hdr(self.cfg.hdr.auto);
+        ui.set_modal(0);
+        message(ui, "Settings saved");
+        Ok(())
+    }
+    fn manual(&mut self, ui: &MainWindow, on: bool) {
+        let file = if on {
+            ui.get_enable_script()
+        } else {
+            ui.get_disable_script()
+        }
+        .to_string();
+        let dir = self.dir.clone();
+        let tx = self.tx.clone();
+        self.launch(ui, true, move || {
+            hdr::manual(&dir, &file, on, &tx)
+                .map(|_| ResultView::Manual)
+                .map_err(|e| e.to_string())
+        })
+    }
+    fn trash(&mut self, ui: &MainWindow) {
+        if self.job.is_some() || !ui.get_can_delete() || ui.get_modal() != 3 {
+            return;
+        }
+        let Some(stamp) = self.current.as_ref().and_then(|c| c.stamp.clone()) else {
+            return;
+        };
+        self.launch(ui, true, move || {
+            stamp
+                .trash()
+                .map(|_| ResultView::Trashed)
+                .map_err(|e| e.to_string())
+        })
+    }
+    fn complete(&mut self, ui: &MainWindow, result: Result<ResultView, String>) {
+        ui.set_busy(false);
+        ui.set_playing(false);
+        match result {
+            Err(e) => {
+                self.console.push(format!("[error] {e}"), false);
+                message(ui, &e);
+                ui.set_telemetry("".into());
+            }
+            Ok(ResultView::Picked(_, None)) => (),
+            Ok(ResultView::Picked(k, Some(p))) => {
+                if k == -1 {
+                    self.open(ui, p);
+                    return;
+                }
+                let Some(path) = p.to_str() else {
+                    message(ui, "Executable path must be UTF-8");
+                    return;
+                };
+                match k {
+                    0 => ui.set_script(path.into()),
+                    1 => ui.set_enable_script(path.into()),
+                    _ => ui.set_disable_script(path.into()),
+                }
+            }
+            Ok(ResultView::Media(c)) => {
+                self.console
+                    .push(format!("[inspect] {}", c.path.display()), false);
+                for note in &c.media.notes {
+                    self.console.push(format!("[probe] {note}"), false)
+                }
+                view::launchers(ui, &self.cfg, c.media.kind, &c.apps);
+                view::show(ui, &c.media);
+                self.current = Some(c);
+                message(ui, "Ready")
+            }
+            Ok(ResultView::Finished(end)) => {
+                ui.set_telemetry("".into());
+                let can = end == End::Interrupted
+                    && self
+                        .current
+                        .as_ref()
+                        .is_some_and(|c| c.stamp.is_some() && c.media.kind != Kind::Image);
+                ui.set_can_delete(can);
+                if end == End::Complete {
+                    ui.set_progress(1.)
+                }
+                message(
+                    ui,
+                    match end {
+                        End::Complete => "Playback complete",
+                        End::Exited => "Player closed",
+                        End::Interrupted => "Playback stopped",
+                        End::HandedOff => "External application returned",
+                    },
+                );
+            }
+            Ok(ResultView::Manual) => ui.set_status("Script finished".into()),
+            Ok(ResultView::Trashed) => {
+                self.current = None;
+                ui.set_modal(0);
+                ui.set_can_delete(false);
+                ui.set_ready(false);
+                ui.set_progress(0.);
+                ui.set_filename("Open a file or drop it here".into());
+                message(ui, "Moved to Trash");
+                self.console.push("[file] Moved to Trash".into(), false);
+            }
+        }
+    }
+    fn tick(&mut self, ui: &MainWindow) {
+        let mut update = false;
+        for ev in self.rx.try_iter().take(256) {
+            match ev {
+                Event::Line(line, replace) => {
+                    self.console.push(line, replace);
+                    update = true;
+                }
+                Event::Hdr(s) => ui.set_hdr_status(s.into()),
+                Event::Stats(s, p) => {
+                    if ui.get_playing() {
+                        ui.set_telemetry(s.into());
+                        ui.set_progress(p)
+                    }
+                }
+            }
+        }
+        if self.job.as_ref().is_some_and(|j| j.is_finished()) {
+            let result = self
+                .job
+                .take()
+                .unwrap()
+                .join()
+                .unwrap_or_else(|_| Err("Worker stopped unexpectedly".into()));
+            self.complete(ui, result);
+            update = true;
+        }
+        if update {
+            ui.set_console(self.console.text().into())
+        }
+    }
+    fn shutdown(&mut self) {
+        self.stop.store(true, Ordering::Relaxed);
+        if self.needs_join
+            && let Some(job) = self.job.take()
+        {
+            let _ = job.join();
+        }
+    }
+}
+
+pub fn run(path: Option<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
+    slint::BackendSelector::new()
+        .backend_name("winit".into())
+        .select()?;
+    let ui = MainWindow::new()?;
+    let state = Rc::new(RefCell::new(State::new(misty_media::config::dir()?, &ui)));
+    macro_rules! wire{
+        ($event:ident,|$s:ident,$w:ident $(,$arg:ident)*|$body:expr)=>{{
+            let weak=ui.as_weak();
+            let state=state.clone();
+            ui.$event(move|$($arg),*|{
+                let Some(window)=weak.upgrade()else{return};
+                let $w=&window;
+                let $s=&mut *state.borrow_mut();
+                $body
+            });
+        }}
+    }
+    wire!(on_open, |s, w| s.pick(w, -1));
+    wire!(on_browse, |s, w, i| s.pick(w, i));
+    wire!(on_play, |s, w, i| s.play(w, i as usize));
+    wire!(on_configure, |s, w, i| s.configure(w, i as usize));
+    wire!(on_inspect_settings, |s, w| s.settings(w));
+    wire!(on_manual, |s, w, on| s.manual(w, on));
+    wire!(on_save, |s, w| if let Err(e) = s.save(w) {
+        w.set_problem(e.into())
+    });
+    wire!(on_clear, |s, w| {
+        s.console = Console::default();
+        w.set_console("".into())
+    });
+    wire!(on_stop, |s, w| {
+        s.stop.store(true, Ordering::Relaxed);
+        w.set_status("Stopping…".into())
+    });
+    wire!(on_trash, |s, w| s.trash(w));
+    wire!(on_cancel, |s, w| {
+        w.set_auto_hdr(s.cfg.hdr.auto);
+        w.set_modal(0)
+    });
+    let drop_state = state.clone();
+    let weak = ui.as_weak();
+    ui.window().on_winit_window_event(move |_, ev| {
+        if let winit::event::WindowEvent::DroppedFile(p) = ev
+            && let Some(w) = weak.upgrade()
+        {
+            drop_state.borrow_mut().open(&w, p.clone());
+            return EventResult::PreventDefault;
+        }
+        EventResult::Propagate
+    });
+    let exit = Arc::new(AtomicBool::new(false));
+    for sig in [libc::SIGINT, libc::SIGHUP, libc::SIGTERM] {
+        signal_hook::flag::register(sig, exit.clone())?;
+    }
+    let timer = Timer::default();
+    let weak = ui.as_weak();
+    let poll = state.clone();
+    timer.start(TimerMode::Repeated, Duration::from_millis(80), move || {
+        if exit.load(Ordering::Relaxed) {
+            let _ = slint::quit_event_loop();
+            return;
+        }
+        if let Some(ui) = weak.upgrade() {
+            poll.borrow_mut().tick(&ui)
+        }
+    });
+    if let Some(path) = path {
+        state.borrow_mut().open(&ui, path);
+    }
+    let result = ui.run();
+    timer.stop();
+    state.borrow_mut().shutdown();
+    Ok(result?)
+}
