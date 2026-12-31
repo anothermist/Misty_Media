@@ -1,0 +1,167 @@
+use super::{Entry, Launcher, MainWindow, Stream};
+use misty_media::{
+    apps::{self, Adapter, App},
+    config::Config,
+    media::{Kind, Media},
+};
+use slint::{Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecModel};
+
+fn model<T: 'static + Clone>(v: Vec<T>) -> ModelRc<T> {
+    ModelRc::new(VecModel::from(v))
+}
+pub fn launchers(ui: &MainWindow, cfg: &Config, kind: Kind, apps: &[App]) {
+    let items: Vec<Launcher> = cfg
+        .slots(kind)
+        .iter()
+        .map(|key| {
+            let app = apps::resolve(apps, key);
+            Launcher {
+                label: app.name.into(),
+                logo: app
+                    .icon
+                    .and_then(|p| Image::load_from_path(&p).ok())
+                    .unwrap_or_default(),
+                available: app.available,
+                tracks: app.available && app.adapter == Adapter::Mpv,
+            }
+        })
+        .collect();
+    ui.set_slot(items.iter().position(|a| a.available).unwrap_or(0) as i32);
+    ui.set_launchers(model(items));
+    ui.set_choices(model(
+        apps.iter()
+            .map(|a| {
+                if a.available {
+                    a.name.clone().into()
+                } else {
+                    format!("{} (unavailable)", a.name).into()
+                }
+            })
+            .collect(),
+    ));
+}
+pub fn show(ui: &MainWindow, m: &Media) {
+    ui.set_kind(m.kind.name().into());
+    ui.set_resolution(m.class.as_str().into());
+    ui.set_pixels(m.pixels.as_str().into());
+    ui.set_range(m.range.label().into());
+    ui.set_hdr(m.range.hdr());
+    ui.set_codec(m.codec.as_str().into());
+    ui.set_fps(m.fps.as_str().into());
+    ui.set_depth(m.depth.as_str().into());
+    ui.set_duration(m.duration.as_str().into());
+    ui.set_size(m.size.as_str().into());
+    ui.set_entries(model(
+        m.details
+            .iter()
+            .map(|(g, k, v)| Entry {
+                group: g.as_str().into(),
+                label: k.as_str().into(),
+                value: v.as_str().into(),
+            })
+            .collect(),
+    ));
+    let rows = |sub| {
+        model(
+            m.tracks
+                .iter()
+                .filter(|t| t.sub == sub)
+                .enumerate()
+                .map(|(i, t)| {
+                    let show =
+                        |s: &str| slint::SharedString::from(if s.is_empty() { "—" } else { s });
+                    Stream {
+                        idx: t.index.and_then(|x| x.try_into().ok()).unwrap_or(-1),
+                        number: (i + 1).to_string().into(),
+                        language: show(&t.language),
+                        title: show(&t.title),
+                        codec: show(&t.codec),
+                        channels: show(&t.channels),
+                        sample: show(&t.sample),
+                        bitrate: show(&t.bitrate),
+                        flags: t.flags.as_str().into(),
+                    }
+                })
+                .collect(),
+        )
+    };
+    ui.set_audio(rows(false));
+    ui.set_subtitles(rows(true));
+    ui.set_aid(-1);
+    ui.set_sid(-1);
+    ui.set_preview(
+        m.preview
+            .as_ref()
+            .map(|p| {
+                Image::from_rgba8(SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
+                    p.as_raw(),
+                    p.width(),
+                    p.height(),
+                ))
+            })
+            .unwrap_or_default(),
+    );
+    ui.set_ready(true);
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use slint::{
+        ComponentHandle, PhysicalSize,
+        platform::{
+            self,
+            software_renderer::{MinimalSoftwareWindow, RepaintBufferType},
+        },
+    };
+    use std::{path::Path, rc::Rc};
+    struct Offscreen;
+    impl platform::Platform for Offscreen {
+        fn create_window_adapter(
+            &self,
+        ) -> Result<Rc<dyn platform::WindowAdapter>, slint::PlatformError> {
+            Ok(MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer))
+        }
+    }
+    #[test]
+    fn render_layouts() {
+        platform::set_platform(Box::new(Offscreen)).unwrap();
+        let ui = MainWindow::new().unwrap();
+        let ff = serde_json::json!({"format":{"format_name":"Matroska","duration":5741,"bit_rate":12766292},
+            "streams":[{"codec_type":"video","width":3840,"height":2160,"codec_name":"hevc","profile":"Main 10","bits_per_raw_sample":"10","avg_frame_rate":"24000/1001","color_transfer":"smpte2084","color_primaries":"bt2020"},
+            {"index":1,"codec_type":"audio","codec_name":"eac3","sample_rate":48000,"channel_layout":"5.1","bit_rate":640000,"tags":{"language":"eng","title":"Original"},"disposition":{"default":1}},
+            {"index":3,"codec_type":"audio","codec_name":"aac","sample_rate":48000,"channel_layout":"stereo","bit_rate":192000,"tags":{"language":"deu","title":"Commentary"}},
+            {"index":4,"codec_type":"subtitle","codec_name":"subrip","tags":{"language":"eng","title":"English"},"disposition":{"hearing_impaired":1}}]});
+        let mi = serde_json::json!({"media":{"track":[{"@type":"Video","HDR_Format":"HDR10+"}]}});
+        let name = "Aurora · Northern Lights.mkv";
+        let m = misty_media::media::normalize(Path::new(name), 8589934592, &ff, &mi).unwrap();
+        ui.set_filename(name.into());
+        let mut apps = apps::discover(Kind::Video);
+        apps[0].available = true;
+        launchers(&ui, &Config::default(), Kind::Video, &apps);
+        show(&ui, &m);
+        ui.show().unwrap();
+        for (w, h, modal) in [
+            (1250, 824, 0),
+            (960, 620, 0),
+            (1250, 824, 2),
+            (1250, 824, 1),
+            (1250, 824, 3),
+        ] {
+            ui.set_modal(modal);
+            ui.window().set_size(PhysicalSize::new(w, h));
+            let pixels = ui.window().take_snapshot().unwrap();
+            assert_eq!((pixels.width(), pixels.height()), (w, h));
+            assert!(pixels.as_bytes().chunks_exact(4).any(|c| c[0] > 100));
+            if let Some(dir) = std::env::var_os("MISTY_SNAPSHOTS") {
+                image::save_buffer(
+                    Path::new(&dir).join(format!("{w}-{modal}.png")),
+                    pixels.as_bytes(),
+                    w,
+                    h,
+                    image::ColorType::Rgba8,
+                )
+                .unwrap();
+            }
+        }
+    }
+}

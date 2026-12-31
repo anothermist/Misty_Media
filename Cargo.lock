@@ -2408,7 +2408,6 @@ dependencies = [
 name = "misty-media"
 version = "0.1.0"
 dependencies = [
- "i-slint-backend-testing",
  "image",
  "libc",
  "rfd",
