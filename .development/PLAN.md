@@ -1,0 +1,55 @@
+# Misty_Media Development Plan
+
+## Technology
+- Rust + Slint.
+- Linux, GNOME, Wayland.
+- English-only UI, scripts, logs and documentation.
+- GPL-3.0.
+- Reuse the Misty_Bridge visual design.
+
+## Features
+- Media inspection using MediaInfo and ffprobe.
+- Video, audio and image support.
+- Prominent resolution and HDR indicators.
+- Detailed, readable metadata tables.
+- Configurable application launchers with native icons.
+- Default video launcher order: MPV, Clapper, VLC.
+- Settings gear beside each launcher.
+- Installed application discovery.
+- Custom launcher script configuration.
+- Audio and subtitle track selection where supported.
+- Image viewer selection.
+- Live playback console with stdout and stderr.
+- MPV IPC playback telemetry.
+- Configurable HDR enable and disable scripts.
+- Manual Run buttons for both HDR scripts.
+- Automatic HDR lifecycle management.
+- Safe cleanup after playback interruption or failure.
+- Stop, Clear, Copy and Delete controls.
+- Confirmed deletion through system Trash.
+- Desktop and MIME integration.
+- Drag and drop.
+- Persistent XDG configuration.
+
+## Development stages
+1. Inspect Misty_Bridge architecture and reusable styles.
+2. Initialize Rust and Slint application.
+3. Implement metadata inspection and normalization.
+4. Build the main interface.
+5. Implement application discovery and launchers.
+6. Implement playback lifecycle and console.
+7. Implement HDR automation.
+8. Implement track selection.
+9. Implement image and audio support.
+10. Implement desktop integration.
+11. Test, optimize and document.
+
+## Persistence
+Maintain PLAN.md, PROGRESS.md, FINDINGS.md,
+DECISIONS.md and RESUME.md throughout development.
+
+Save findings immediately.
+Update checkpoints before and after major changes.
+Commit each stable milestone.
+Keep the project resumable after session limits.
+Do not repeat completed research.

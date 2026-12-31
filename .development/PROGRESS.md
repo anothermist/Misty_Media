@@ -1,0 +1,9 @@
+# Progress
+
+- [x] GitHub repository created.
+- [x] GPL-3.0 license initialized.
+- [x] Repository cloned.
+- [x] Development environment inspected.
+- [x] Reference UI files located.
+- [x] Persistent development documentation initialized.
+- [ ] Application implementation.
