@@ -40,3 +40,5 @@ The local v0.0.1 tag fixture built in release mode via install.sh and passed sta
 Console now occupies a separate page. Independent track lists, equal header buttons, explicit HDR caption, script guidance and bottom launchers passed offscreen rendering.
 
 - [x] MPV aid and sid readback before unpause, unique stream indices, extension-safe TOML overlay, symlink playback identity checks, cleanup failure reporting. All 27 extended tests passed.
+
+- [x] Typed audio and subtitle preferences, alias normalization, SDH ranking, title and disposition evidence, language priority and conservative fallback. Seven dedicated resolver tests passed.

@@ -62,8 +62,20 @@ pub struct Media {
     pub notes: Vec<String>,
     pub preview: Option<image::RgbaImage>,
 }
-#[derive(Debug)]
+#[derive(Debug, Default)]
+pub struct Evidence {
+    pub default: bool,
+    pub forced: bool,
+    pub sdh: bool,
+    pub commentary: bool,
+    pub description: bool,
+    pub alternate_title: String,
+    pub title_source: &'static str,
+    pub forced_source: &'static str,
+}
+#[derive(Debug, Default)]
 pub struct Track {
+    pub evidence: Evidence,
     pub index: Option<i64>,
     pub sub: bool,
     pub language: String,
@@ -191,17 +203,48 @@ impl Media {
     }
 }
 fn track(f: &Value, m: &Value, sub: bool) -> Track {
-    let mut flags = vec![];
-    for (key, field, label) in [
-        ("default", "Default", "Default"),
-        ("forced", "Forced", "Forced"),
-        ("hearing_impaired", "HearingImpaired", "SDH"),
-    ] {
-        if f["disposition"][key] == 1 || m[field] == "Yes" {
-            flags.push(label)
-        }
-    }
+    let flag = |key: &str, field: &str| f["disposition"][key] == 1 || m[field] == "Yes";
+    let title = val(&f["tags"]["title"]);
+    let other = val(&m["Title"]);
+    let evidence = Evidence {
+        default: flag("default", "Default"),
+        forced: flag("forced", "Forced"),
+        sdh: flag("hearing_impaired", "HearingImpaired"),
+        commentary: flag("comment", "Commentary"),
+        description: flag("visual_impaired", "VisualImpaired")
+            || f["disposition"]["descriptions"] == 1,
+        title_source: if !title.is_empty() {
+            "ffprobe"
+        } else if !other.is_empty() {
+            "MediaInfo"
+        } else {
+            ""
+        },
+        forced_source: if f["disposition"]["forced"] == 1 {
+            "ffprobe"
+        } else if m["Forced"] == "Yes" {
+            "MediaInfo"
+        } else {
+            ""
+        },
+        alternate_title: if !title.is_empty() && title != other {
+            other
+        } else {
+            String::new()
+        },
+    };
+    let flags = [
+        (evidence.default, "Default"),
+        (evidence.forced, "Forced"),
+        (evidence.sdh, "SDH"),
+        (evidence.commentary, "Commentary"),
+        (evidence.description, "AD"),
+    ]
+    .into_iter()
+    .filter_map(|(yes, label)| yes.then_some(label))
+    .collect::<Vec<_>>();
     Track {
+        evidence,
         index: f["index"].as_i64(),
         sub,
         language: first(&[&f["tags"]["language"], &m["Language"]]),

@@ -2,15 +2,15 @@
 
 ## Current stage
 
-Review repairs verified. Begin automatic track resolver.
+Resolver and migration verified. Begin Slint preferences and controller wiring.
 
-Last synchronized commit b1f2c94130aeacbc57b38ff5c7162badc5fc5559. See git log -1 for the latest checkpoint.
+Last synchronized commit 9f953ebb157e187fed6abb0e13c857524b2059e4. See git log -1 for the latest checkpoint.
 
-Files: src/config.rs, src/media.rs, src/controller.rs, src/mpv.rs, src/playback.rs, src/hdr.rs, ui/main.slint, tests/lifecycle.rs.
+Files: src/config.rs, src/media.rs, src/selection.rs, src/lib.rs, tests/tracks.rs.
 
-Checks: 22 baseline tests, 4 failures reproduced before fixes, all 27 extended checks now pass including MPV and VLC.
+Checks: 13 unit and 7 resolver tests passed. Three audio and seven subtitle fixture resolves Russian Full to row 2 and Forced to row 1.
 
-Next: Add typed preferences, language normalization, title and flag evidence plus resolver fixtures. No live GNOME session or hardware HDR.
+Next: Connect the two dialogs, preserve manual overrides, add UI tests and exercise both adapters. No live GNOME session or hardware HDR.
 
 ## Previous release stage
 

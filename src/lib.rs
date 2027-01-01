@@ -8,4 +8,5 @@ pub mod mpv;
 pub mod playback;
 pub mod probe;
 mod process;
+pub mod selection;
 pub mod vlc;

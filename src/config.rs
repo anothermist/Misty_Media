@@ -23,6 +23,8 @@ pub struct Config {
     audio: [String; 3],
     image: [String; 3],
     pub hdr: Hdr,
+    pub audio_track: crate::selection::Audio,
+    pub subtitle_track: crate::selection::Subtitles,
 }
 impl Default for Config {
     fn default() -> Self {
@@ -32,6 +34,8 @@ impl Default for Config {
             video,
             image: ["loupe", "eog", "gimp"].map(String::from),
             hdr: Hdr::default(),
+            audio_track: Default::default(),
+            subtitle_track: Default::default(),
         }
     }
 }

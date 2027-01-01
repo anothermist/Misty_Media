@@ -38,3 +38,5 @@ outlive the launcher process and cannot reliably own automatic HDR.
 Build from the version tag without privilege. Use sudo only for final system file installation and desktop cache updates. Preserve the existing per-user checkout installer.
 
 Keep the two settings gears disabled until preferences can be saved and honored. Preserve the distinction between the Default and Forced flags.
+
+Normalize language codes only for comparison. Keep raw language and title in the model. Reject conflicting subtitle evidence. Prefer an explicit Off fallback over substituting a forced track for a full one. Opt in separately for each type.
