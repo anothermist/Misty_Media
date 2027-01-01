@@ -103,6 +103,11 @@ agree on the order of identified audio and subtitle streams. VLC uses the
 position within each type. The adapter was tested with VLC 3.0.24. Other
 launchers retain their defaults.
 
+Use **Console** at the top right to open the [playback log](docs/console.png).
+Choose **Inspector** to return. Audio and subtitle lists scroll independently.
+The disabled track gears are reserved for future automatic selection settings.
+The HDR format describes the file, not the active display mode.
+
 The console keeps up to 400 lines and 64 KiB of text. Excess messages may be
 dropped during heavy output. **Copy** uses the desktop clipboard. After an
 interruption of supervised playback, **Delete** appears once the player

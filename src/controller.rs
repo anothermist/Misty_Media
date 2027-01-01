@@ -109,6 +109,7 @@ impl State {
         if self.job.is_some() || ui.get_modal() != 0 {
             return;
         }
+        ui.set_console_page(false);
         ui.set_ready(false);
         ui.set_can_delete(false);
         ui.set_telemetry("".into());

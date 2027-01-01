@@ -2,6 +2,10 @@
 
 ## Current stage
 
+Inspector layout complete after task commit 113cabe. Changes in ui/main.slint, ui/style.slint, src/controller.rs, src/view.rs, docs, README and checkpoints. Formatting, debug build, 16 tests and staged installer checks passed. Six external tests skipped. No live GNOME verification. Track gears are disabled. Next read TRACK_SELECTION.md and implement the resolver and settings. Use git log -1 for this layout commit.
+
+## Previous release stage
+
 Release candidate 0.0.1 on development/media-inspector. Last successful
 implementation commit 4c13925191730223f6cd7288f1d9fbce6253e527.
 Only checkpoint notes follow. No pending code edits. The UI and Cargo
@@ -62,4 +66,3 @@ selection is gated on two probes agreeing on Matroska order. Backgrounding
 scripts cannot provide a reliable playback lifetime. A forced kill or
 power loss can leave a pending HDR marker. Check the display and use the
 manual Disable action when safe. No physical HDR scripts ran here.
-Starting inspector layout revision at 995e18c. Modify ui/main.slint, ui/style.slint and snapshot tests. Build pending. Preserve track IDs and stop controls. Next verify independent scroll areas.

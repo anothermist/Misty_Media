@@ -36,3 +36,5 @@ Updated header, About dialog and Cargo version to 0.0.1. Verified snapshots at 9
 Added the v0.0.1 GitHub installer and system-wide installation option. Staged tests cover both scopes, Exec paths, icons, invalid flags, missing binaries and existing MIME defaults.
 
 The local v0.0.1 tag fixture built in release mode via install.sh and passed staged desktop validation and the installed version check. Verified build inputs match 4c13925. Public release pending.
+
+Console now occupies a separate page. Independent track lists, equal header buttons, explicit HDR caption, script guidance and bottom launchers passed offscreen rendering.

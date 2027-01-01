@@ -55,35 +55,42 @@ export struct Stream {
 export struct Launcher { label: string, logo: image, available: bool, tracks: bool, }
 export component StreamLine inherits Rectangle {
     in property <Stream> item;
-    in property <bool> header;
+
     in property <bool> sub;
     in property <bool> selected;
     in property <bool> selectable;
     callback choose();
-    height: header ? Theme.header : Theme.row;
-    background: header ? #191919 : selected ? #251e32 : hit.has-hover && selectable ? #161616 : #0e0e0e;
+    height: 56px;
+    background: selected ? #251e32 : hit.has-hover && selectable ? #161616 : #0e0e0e;
     border-radius: 3px;
     HorizontalLayout {
         padding-left: 6px; padding-right: 4px; spacing: 5px;
         Rectangle {
             width: 17px;
-            if !root.header: Rectangle {
+            Rectangle {
                 width: 14px; height: 14px; border-radius: 7px;
                 border-width: 1px;
                 border-color: !root.selectable ? #383838 : root.selected ? Theme.accent : #868692;
                 if root.selected: Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Theme.accent; }
             }
         }
-        Muted { width: 25px; text: root.header ? "#" : root.item.number; }
-        Label { width: 47px; text: root.header ? "Lang" : root.item.language; font-weight: 600; }
-        Label { horizontal-stretch: 1; text: root.header ? "Title" : root.item.title; }
-        Label { width: root.sub ? 104px : 68px; text: root.header ? "Codec" : root.item.codec; }
-        if !root.sub: Muted { width: 56px; text: root.header ? "Layout" : root.item.channels; }
-        if !root.sub: Muted { width: 72px; text: root.header ? "Sample" : root.item.sample; }
-        if !root.sub: Muted { width: 74px; text: root.header ? "Bitrate" : root.item.bitrate; }
-        Muted { width: root.sub ? 155px : 76px; text: root.header ? "Flags" : root.item.flags; color: root.header ? Theme.muted : Theme.green; }
+        VerticalLayout {
+            padding-top: 4px; padding-bottom: 4px;
+            HorizontalLayout {
+                spacing: 6px;
+                Muted { width: 24px; text: "#" + root.item.number; }
+                Label { width: 38px; text: root.item.language; font-weight: 650; color: Theme.cyan; }
+                Label { horizontal-stretch: 1; text: root.item.title; font-weight: 600; }
+            }
+            HorizontalLayout {
+                spacing: 4px;
+                Muted { horizontal-stretch: 1; font-size: 12px;
+                    text: root.item.codec + (root.sub ? "" : "   " + root.item.channels + "   " + root.item.sample + "   " + root.item.bitrate); }
+                if root.item.flags != "": Muted { text: root.item.flags; color: Theme.green; font-size: 12px; }
+            }
+        }
     }
-    hit := TouchArea { enabled: root.selectable && !root.header; clicked => { root.choose(); } }
+    hit := TouchArea { enabled: root.selectable; clicked => { root.choose(); } }
     accessible-role: radio-button;
     accessible-label: item.language + " " + item.title;
     accessible-checked: selected;

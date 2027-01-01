@@ -37,6 +37,7 @@ export component MainWindow inherits Window {
     in-out property <int> aid: -1;
     in-out property <int> sid: -1;
     in-out property <int> slot: 0;
+    in-out property <bool> console-page: false;
     in property <string> app-version;
     in-out property <int> modal: 0;
     in-out property <int> choice: 0;
@@ -59,30 +60,31 @@ export component MainWindow inherits Window {
     callback clear();
     callback trash();
     callback inspect-settings();
-    changed console => { output.content-y = min(0px, output.visible-height - output.content-height); }
     VerticalLayout {
         x: 0px; y: 0px; width: 100%; height: 100%;
         padding: 14px; spacing: Theme.gap;
         HorizontalLayout {
             height: 40px; spacing: 12px;
             Image { width: 32px; source: @image-url("misty-media.svg"); image-fit: contain; }
-            Button { text: "Open"; enabled: root.normal; clicked => { root.open(); } }
+            Button { width: 110px; text: "Open"; enabled: root.normal; clicked => { root.open(); } }
             Label { text: root.filename; font-size: 19px; font-weight: 650; horizontal-stretch: 1; }
             Muted { width: 64px; text: root.ready ? root.kind : ""; horizontal-alignment: right; }
-            Button { text: root.auto-hdr ? "HDR  ·  Auto" : "HDR settings"; enabled: root.normal; clicked => { root.inspect-settings(); } }
-            Button { text: "About"; enabled: root.normal; clicked => { root.modal = 5; } }
+            Button { width: 110px; text: root.auto-hdr ? "HDR  ·  Auto" : "HDR settings"; enabled: root.normal; clicked => { root.inspect-settings(); } }
+            Button { width: 110px; text: "About"; enabled: root.normal; clicked => { root.modal = 5; } }
+            Button { width: 110px; text: root.console-page ? "Inspector" : "Console"; primary: root.console-page;
+                enabled: root.modal == 0; clicked => { root.console-page = !root.console-page; } }
         }
         if root.ready: HorizontalLayout {
             spacing: Theme.gap; height: 84px;
             Metric { caption: root.kind == "Audio" ? "STREAMS" : "RESOLUTION"; value: root.kind == "Audio" ? root.audio.length + " audio" : root.resolution; detail: root.pixels; tint: Theme.cyan; }
-            if root.kind != "Audio": Metric { caption: "DYNAMIC RANGE"; value: root.range; tint: root.hdr ? #ffcb72 : Theme.muted; }
+            if root.kind != "Audio": Metric { caption: root.hdr ? "HDR FORMAT" : "DYNAMIC RANGE"; value: root.range; tint: root.hdr ? #ffcb72 : Theme.muted; }
             Metric { caption: root.kind == "Image" ? "FORMAT" : "CODEC"; value: root.codec; }
             if root.kind == "Video": Metric { caption: "FRAME RATE"; value: root.fps == "" ? "" : root.fps + " fps"; }
             if root.kind != "Audio": Metric { caption: "BIT DEPTH"; value: root.depth; }
             if root.kind != "Image": Metric { caption: "DURATION"; value: root.duration; }
             Metric { caption: "FILE SIZE"; value: root.size; }
         }
-        if !root.ready: Panel {
+        if !root.ready && !root.console-page: Panel {
             vertical-stretch: 1;
             VerticalLayout {
                 alignment: center; spacing: 12px;
@@ -91,10 +93,10 @@ export component MainWindow inherits Window {
                 Muted { height: 24px; text: root.busy ? "Inspecting media…" : "Drop a video, audio file or image to inspect it"; horizontal-alignment: center; }
             }
         }
-        if root.ready: HorizontalLayout {
+        if root.ready && !root.console-page: HorizontalLayout {
             spacing: Theme.gap; vertical-stretch: 1;
             Panel {
-                width: min(parent.width * 0.38, parent.width - 625px);
+                width: parent.width * (root.kind == "Video" ? 0.34 : 0.42);
                 ScrollView {
                     x: 6px; y: 6px; width: parent.width - 12px; height: parent.height - 12px;
                     VerticalLayout {
@@ -119,39 +121,78 @@ export component MainWindow inherits Window {
                 Image { width: parent.width - 16px; height: parent.height - 16px; source: root.preview; image-fit: contain; }
                 if root.preview.width == 0: Muted { text: "Preview unavailable"; horizontal-alignment: center; }
             }
-            if root.kind != "Image": Panel {
+            Panel {
                 horizontal-stretch: 1;
-                ScrollView {
-                    x: 7px; y: 7px; width: parent.width - 14px; height: parent.height - 14px;
-                    VerticalLayout {
-                        spacing: 3px;
-                        HorizontalLayout {
-                            height: Theme.row; spacing: 8px;
-                            Head { text: "Audio    " + root.audio.length; }
-                            Muted { text: root.launchers[root.slot].tracks ? root.launchers[root.slot].label + " track selection" : "No track control for this launcher"; horizontal-alignment: right; }
-                            Button { width: 70px; text: "Auto"; checkable: false; primary: root.aid == -1; enabled: root.tracks-ok; clicked => { root.aid = -1; } }
+                VerticalLayout {
+                    padding: 7px; spacing: 6px;
+                    HorizontalLayout {
+                        height: 34px; spacing: 5px;
+                        Head { horizontal-stretch: 1; text: "Audio  ·  " + root.audio.length; }
+                        Button { width: 56px; text: "Auto"; primary: root.aid == -1; enabled: root.tracks-ok; clicked => { root.aid = -1; } }
+                        Button { width: 36px; text: "⚙"; accessible-label: "Audio settings unavailable"; enabled: false; }
+                    }
+                    ScrollView {
+                        vertical-stretch: 1;
+                        VerticalLayout {
+                            spacing: 4px; alignment: start;
+                            if root.audio.length == 0: Muted { height: 32px; text: "No embedded audio"; }
+                            for t in root.audio: StreamLine {
+                                item: t; sub: false; selectable: root.tracks-ok && t.idx >= 0;
+                                selected: root.launchers[root.slot].tracks && root.aid == t.idx && t.idx >= 0;
+                                choose => { root.aid = t.idx; }
+                            }
                         }
-                        if root.audio.length > 0: StreamLine { header: true; }
-                        for t in root.audio: StreamLine {
-                            item: t; selectable: root.tracks-ok && t.idx >= 0; selected: root.launchers[root.slot].tracks && root.aid == t.idx && t.idx >= 0;
-                            choose => { root.aid = t.idx; }
-                        }
-                        Rectangle { height: 6px; }
-                        HorizontalLayout {
-                            height: Theme.row; spacing: 6px;
-                            Head { horizontal-stretch: 1; text: "Subtitles    " + root.subtitles.length; }
-                            Button { width: 70px; text: "Auto"; primary: root.sid == -1; enabled: root.tracks-ok; clicked => { root.sid = -1; } }
-                            Button { width: 62px; text: "Off"; primary: root.sid == -2; enabled: root.tracks-ok; clicked => { root.sid = -2; } }
-                        }
-                        if root.subtitles.length > 0: StreamLine { header: true; sub: true; }
-                        for t in root.subtitles: StreamLine {
-                            item: t; sub: true; selectable: root.tracks-ok && t.idx >= 0; selected: root.launchers[root.slot].tracks && root.sid == t.idx && t.idx >= 0;
-                            choose => { root.sid = t.idx; }
-                        }
-                        if root.subtitles.length == 0: Muted { height: 30px; text: "No embedded subtitles"; }
                     }
                 }
             }
+            if root.kind == "Video" || root.subtitles.length > 0: Panel {
+                horizontal-stretch: 1;
+                VerticalLayout {
+                    padding: 7px; spacing: 6px;
+                    HorizontalLayout {
+                        height: 34px; spacing: 5px;
+                        Head { horizontal-stretch: 1; text: "Subtitles  ·  " + root.subtitles.length; }
+                        Button { width: 56px; text: "Auto"; primary: root.sid == -1; enabled: root.tracks-ok; clicked => { root.sid = -1; } }
+                        Button { width: 48px; text: "Off"; primary: root.sid == -2; enabled: root.tracks-ok; clicked => { root.sid = -2; } }
+                        Button { width: 36px; text: "⚙"; accessible-label: "Subtitles settings unavailable"; enabled: false; }
+                    }
+                    ScrollView {
+                        vertical-stretch: 1;
+                        VerticalLayout {
+                            spacing: 4px; alignment: start;
+                            if root.subtitles.length == 0: Muted { height: 32px; text: "No embedded subtitles"; }
+                            for t in root.subtitles: StreamLine {
+                                item: t; sub: true; selectable: root.tracks-ok && t.idx >= 0;
+                                selected: root.launchers[root.slot].tracks && root.sid == t.idx && t.idx >= 0;
+                                choose => { root.sid = t.idx; }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if root.console-page: VerticalLayout {
+            vertical-stretch: 1; spacing: Theme.gap;
+            HorizontalLayout {
+                height: 32px; spacing: 7px;
+                Head { text: "Playback console"; horizontal-stretch: 1; }
+                Button { text: "Clear"; enabled: root.modal == 0; clicked => { root.clear(); } }
+                Button { text: "Copy"; enabled: root.modal == 0 && root.console != ""; clicked => { output.select-all(); output.copy(); output.clear-selection(); } }
+            }
+            output := TextEdit { vertical-stretch: 1; font-family: "monospace"; font-size: 13px;
+                changed text => { self.content-y = min(0px, self.visible-height - self.content-height); }
+                changed content-height => { self.content-y = min(0px, self.visible-height - self.content-height); }
+                read-only: true; text: root.console; wrap: word-wrap; placeholder-text: "Player and script output will appear here."; }
+        }
+        if root.playing || root.busy || root.can-delete || root.status != "Ready" || root.console-page: HorizontalLayout {
+            height: 32px; spacing: 7px;
+            Muted { text: root.telemetry != "" ? root.telemetry : root.status; horizontal-stretch: 1; }
+            if root.can-delete: Button { text: "Delete"; enabled: root.normal; clicked => { root.problem = ""; root.modal = 3; } }
+            Button { text: "Stop"; enabled: root.playing && root.modal == 0; clicked => { root.stop(); } }
+        }
+        if root.playing: Rectangle {
+            height: 3px; background: #222;
+            Rectangle { x: 0px; width: parent.width * root.progress; background: Theme.accent; }
         }
         if root.ready: HorizontalLayout {
             spacing: Theme.gap; height: 58px;
@@ -175,27 +216,12 @@ export component MainWindow inherits Window {
                 }
             }
         }
-        HorizontalLayout {
-            height: 32px; spacing: 7px;
-            Head { text: "Playback console"; width: 125px; }
-            Muted { text: root.telemetry != "" ? root.telemetry : root.status; horizontal-stretch: 1; }
-            if root.can-delete: Button { text: "Delete"; enabled: root.normal; clicked => { root.problem = ""; root.modal = 3; } }
-            Button { text: "Clear"; enabled: root.modal == 0; clicked => { root.clear(); } }
-            Button { text: "Copy"; enabled: root.modal == 0 && root.console != ""; clicked => { output.select-all(); output.copy(); output.clear-selection(); } }
-            Button { text: "Stop"; enabled: root.playing && root.modal == 0; clicked => { root.stop(); } }
-        }
-        Rectangle {
-            height: 3px; background: #222;
-            Rectangle { x: 0px; width: parent.width * root.progress; background: Theme.accent; }
-        }
-        output := TextEdit { height: max(95px, min(205px,root.height * 0.19)); font-family: "monospace"; font-size: 13px;
-            read-only: true; text: root.console; wrap: word-wrap; placeholder-text: "Player and script output will appear here."; }
     }
     if root.modal != 0: Rectangle {
         background: #000b;
         TouchArea {}
         Panel {
-            width: root.modal == 5 ? 430px : 690px; height: root.modal == 4 ? 330px : root.modal == 2 ? 338px : root.modal == 1 ? 280px : 215px;
+            width: root.modal == 5 ? 430px : 690px; height: root.modal == 4 ? 330px : root.modal == 2 ? 372px : root.modal == 1 ? 280px : 215px;
             background: #111; border-color: #555;
             VerticalLayout {
                 padding: 20px; spacing: 10px;
@@ -213,6 +239,7 @@ export component MainWindow inherits Window {
                 }
                 if root.modal == 2: VerticalLayout {
                     spacing: 10px;
+                    Muted { height: 22px; text: "Choose executable scripts by absolute path. Command lines and arguments are not supported."; }
                     Switch { text: "Automatic switching for HDR videos"; checked <=> root.auto-hdr; enabled: !root.busy; }
                     HorizontalLayout {
                         spacing: 8px; Label { text: "Enable"; width: 64px; }

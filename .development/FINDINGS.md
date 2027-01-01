@@ -91,3 +91,5 @@ the installed test packages. Clapper still needs a graphical session test.
 
 ## Release 0.0.1
 The application lives on development/media-inspector. Target the tested commit explicitly when creating the release. Main has no installer at this checkpoint.
+
+Keep console auto-scroll inside the conditional TextEdit. The outer window cannot reference an ID in the conditional subtree. Snapshots verified at 960x620 and 1250x824.

@@ -133,7 +133,8 @@ pub(crate) mod tests {
             "streams":[{"codec_type":"video","width":3840,"height":2160,"codec_name":"hevc","profile":"Main 10","bits_per_raw_sample":"10","avg_frame_rate":"24000/1001","color_transfer":"smpte2084","color_primaries":"bt2020"},
             {"index":1,"codec_type":"audio","codec_name":"eac3","sample_rate":48000,"channel_layout":"5.1","bit_rate":640000,"tags":{"language":"eng","title":"Original"},"disposition":{"default":1}},
             {"index":3,"codec_type":"audio","codec_name":"aac","sample_rate":48000,"channel_layout":"stereo","bit_rate":192000,"tags":{"language":"deu","title":"Commentary"}},
-            {"index":4,"codec_type":"subtitle","codec_name":"subrip","tags":{"language":"eng","title":"English"},"disposition":{"hearing_impaired":1}}]});
+            {"index":4,"codec_type":"subtitle","codec_name":"subrip","tags":{"language":"eng","title":"Full"},"disposition":{"hearing_impaired":1}},
+            {"index":5,"codec_type":"subtitle","codec_name":"subrip","tags":{"language":"eng","title":"Signs and dialogue"},"disposition":{"forced":1}}]});
         let mi = serde_json::json!({"media":{"track":[{"@type":"General","Format":"Matroska"},{"@type":"Video","HDR_Format":"HDR10+"},{"@type":"Audio","StreamOrder":"1"},{"@type":"Audio","StreamOrder":"3"},{"@type":"Text","StreamOrder":"4"}]}});
         let name = "Aurora · Northern Lights.mkv";
         let m = misty_media::media::normalize(Path::new(name), 8589934592, &ff, &mi).unwrap();
@@ -150,8 +151,13 @@ pub(crate) mod tests {
             (1250, 824, 1),
             (1250, 824, 3),
             (1250, 824, 5),
+            (1250, 824, -1),
         ] {
-            ui.set_modal(modal);
+            ui.set_console_page(modal == -1);
+            ui.set_modal(modal.max(0));
+            if modal == -1 {
+                ui.set_console("[inspect] Aurora · Northern Lights.mkv".into());
+            }
             ui.window().set_size(PhysicalSize::new(w, h));
             let pixels = ui.window().take_snapshot().unwrap();
             assert_eq!((pixels.width(), pixels.height()), (w, h));
