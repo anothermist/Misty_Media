@@ -6,6 +6,7 @@ GenericName=Media Inspector
 Comment=Inspect media properties and launch an external player
 Exec=misty-media -- %f
 Icon=com.github.anothermist.MistyMedia
+StartupWMClass=com.github.anothermist.MistyMedia
 Terminal=false
 Categories=AudioVideo;
 StartupNotify=false

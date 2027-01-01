@@ -460,10 +460,14 @@ impl State {
     }
 }
 
+// GNOME uses this ID to match a running Wayland window to its launcher.
+const APP_ID: &str = "com.github.anothermist.MistyMedia";
+
 pub fn run(path: Option<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
     slint::BackendSelector::new()
         .backend_name("winit".into())
         .select()?;
+    slint::set_xdg_app_id(APP_ID)?;
     let ui = MainWindow::new()?;
     ui.set_app_version(env!("CARGO_PKG_VERSION").into());
     let state = Rc::new(RefCell::new(State::new(misty_media::config::dir()?, &ui)));
@@ -550,6 +554,18 @@ mod tests {
     use super::*;
     use slint::Model;
     use std::{fs, os::unix::fs::PermissionsExt, process::Command, time::Instant};
+
+    #[test]
+    fn desktop_id_matches_window_and_icon() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("packaging")
+            .join(format!("{APP_ID}.desktop"));
+        let entry = fs::read_to_string(path).unwrap();
+        for key in ["Icon", "StartupWMClass"] {
+            let expected = format!("{key}={APP_ID}");
+            assert!(entry.lines().any(|line| line == expected));
+        }
+    }
 
     fn wait(state: &mut State, ui: &MainWindow) {
         let started = Instant::now();

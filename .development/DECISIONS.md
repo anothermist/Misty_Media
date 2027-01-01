@@ -40,3 +40,21 @@ Build from the version tag without privilege. Use sudo only for final system fil
 Keep the two settings gears disabled until preferences can be saved and honored. Preserve the distinction between the Default and Forced flags.
 
 Normalize language codes only for comparison. Keep raw language and title in the model. Reject conflicting subtitle evidence. Prefer an explicit Off fallback over substituting a forced track for a full one. Opt in separately for each type.
+
+## Version 0.0.3
+
+Use separate language and title examples in empty fields. Keep saved values,
+manual choices, automatic selection and conservative subtitle defaults intact.
+The GNOME launcher, StartupWMClass, window and hicolor icons share one ID.
+Use the existing SVG plus a 256px PNG fallback. Install the license with
+both scopes and embed it for offline access via --license.
+
+The maintainer requests No Anthropic, No Claude for all revisions.
+Use a separate license for original work the licensor controls. Offer it
+as an additional option for earlier revisions. Prior GPL rights remain
+available. Preserve the old tags. Use Slint's royalty-free desktop option
+with AboutSlint in the top-level About dialog.
+
+Keep tag installation as the default. Accept an explicit full GitHub commit
+for reproducible installs before the tag is available. Verify HEAD before
+invoking the checkout installer.

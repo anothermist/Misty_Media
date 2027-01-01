@@ -8,8 +8,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     match args.peek().and_then(|s| s.to_str()) {
         Some("--help" | "-h") => {
             println!(
-                "Usage: misty-media [--] [FILE ...]\nOpen files for inspection without autoplay."
+                "Usage: misty-media [--] [FILE ...]\n       misty-media --version | --license | --help\nOpen files for inspection without autoplay."
             );
+            return Ok(());
+        }
+        Some("--license") => {
+            print!("{}", include_str!("../LICENSE"));
             return Ok(());
         }
         Some("--version") => {

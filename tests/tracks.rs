@@ -126,6 +126,12 @@ fn audio_only_unicode_and_exclusions() {
     assert_eq!(audio(&tracks, &p).index, 11);
 }
 #[test]
+fn preference_examples_keep_the_first_language_priority() {
+    assert_eq!(languages("ja, jpn, en, eng").unwrap(), ["jpn", "eng"]);
+    assert_eq!(languages("en, eng").unwrap(), ["eng"]);
+}
+
+#[test]
 fn language_aliases_and_validation() {
     assert_eq!(
         languages("de-DE,ger, deu fr_FR fre, RU en-GB").unwrap(),

@@ -109,3 +109,14 @@ only one section. Concurrent test edits retained both preference sections.
 A generated MKV with an English first audio track, Russian second audio
 and Russian Full subtitle resolved through Config, normalized metadata
 and MPV IPC to aid 2 and sid 1. MPV accepted both before playback.
+
+## Version 0.0.3
+The desktop file and scalable icon already shared a name. The window lacked both an explicit icon and a matching XDG application ID. Slint 1.19.1 maps set_xdg_app_id to both Wayland and X11 via the winit backend. Bind before the first window. Slint offers the royalty-free desktop license with attribution through AboutSlint.
+
+Both published tags v0.0.1 and v0.0.2 contain GPLv3. See sections 2, 7
+and 10. Do not append use restrictions to GPLv3 or rewrite published tags.
+The alternate license is limited to material the licensor controls.
+The debug application sent xdg_toplevel.set_app_id with the desktop file
+stem on a private test WAYLAND_SOCKET. This checks the compiled winit path
+without a live GNOME desktop. The GTK 3 test found the local SVG at 32,
+64 and 128 px and PNG at 256 px, including after reinstall.

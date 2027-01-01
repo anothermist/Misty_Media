@@ -4,6 +4,9 @@ Inspect local video, audio and image files before choosing an application.
 The Rust and Slint window follows the compact OLED layout of Misty Bridge.
 Opening a file never starts playback or switches HDR.
 
+**No Anthropic, No Claude.** See [License](#license) for the terms covering
+original Misty Media material and the notice for all earlier versions.
+
 ![Misty Media inspector with a sample UHD video](docs/inspector.png)
 
 Slint rendered this example from test metadata. Launcher availability and
@@ -37,11 +40,13 @@ shorter raster edges to accommodate portraits and cropped films. The exact
 pixel size appears below the class. Unknown properties stay empty or show
 a dash.
 
-## Install version 0.0.2 from GitHub
+## Install version 0.0.3 from GitHub
 
-Version 0.0.2 includes automatic audio and subtitle preferences.
+Version 0.0.3 adds audio and subtitle examples, gives the running window
+the same identity as the GNOME launcher and installs both SVG and PNG icons.
+The installer preserves your settings and default applications.
 
-Once the v0.0.2 tag is published, install Git and the build requirements above.
+Once the v0.0.3 tag is published, install Git and the build requirements above.
 Run as a regular user. The installer checks out the tag in a temporary directory
 and builds from source with Cargo.lock. Only the final system installation
 uses sudo. The first build can take several minutes.
@@ -52,15 +57,20 @@ uses sudo. The first build can take several minutes.
     set -eu
     script=$(mktemp)
     trap 'rm -f "$script"' EXIT
-    curl -fsSL https://raw.githubusercontent.com/anothermist/Misty_Media/v0.0.2/install.sh -o "$script"
+    curl -fsSL https://raw.githubusercontent.com/anothermist/Misty_Media/v0.0.3/install.sh -o "$script"
     sh "$script" --system
     /usr/local/bin/misty-media --version
 )
 ```
 
+To install from a reviewed commit before publication, use the full 40-character
+commit ID in the download URL in place of `v0.0.3` and pass that same ID as
+the second argument after `--system`. The installer verifies the checkout.
 Use `--user` instead of `--system` to install under your account.
 System files go under `/usr/local/bin`, `/usr/local/share/applications`
-and `/usr/local/share/icons/hicolor/scalable/apps`. A previous user installation
+and `/usr/local/share/icons/hicolor`. The launcher ID is
+`com.github.anothermist.MistyMedia`. Fully quit older windows after upgrading
+so the new process can supply this ID. A previous user installation
 can take precedence. Check `type -a misty-media` if you see an older version.
 Neither mode changes default MIME associations.
 
@@ -106,9 +116,18 @@ The [Audio preferences](docs/audio-preferences.png) and
 [Subtitle preferences](docs/subtitle-preferences.png) gears are independent.
 Select a supported player, turn on **Select tracks automatically**, enter
 languages in priority order and click **Save**. Use two or three letter
-codes such as `rus, ukr, eng`. The first eligible language wins. Region
+codes. The first eligible language wins. Region
 suffixes and common ISO 639 aliases are normalized. Leave the list empty
 to accept any language or use `und` for missing language tags.
+
+Examples appear in the dialogs without changing the saved rules.
+
+| Setting | Example | Effect |
+| --- | --- | --- |
+| Audio languages | `ja, jpn, en, eng` | Try Japanese, then English. Duplicate codes are merged on save. |
+| Preferred title | `full` | Prefer an audio title containing this text. This field only ranks audio. |
+| Subtitle languages | `en, eng` | Both codes match English. |
+| Subtitle options | Full · Avoid SDH · Player default | Prefer full subtitles without hearing-impaired captions. Let the player decide if none qualify. |
 
 - Audio can exclude commentary and audio description. A matching title
   fragment or dubbing studio is preferred within the language. Default
@@ -195,4 +214,25 @@ The Trash test uses its own temporary home. No hardware HDR commands or
 user scripts are needed. See [.development/RESUME.md](.development/RESUME.md)
 for validation and remaining workstation checks.
 
-Licensed under GPL-3.0-only. See [LICENSE](LICENSE).
+When Python GObject and GTK 3 are installed, the installer test also checks
+GIO application discovery and loads the launcher icon at 32, 64, 128 and
+256 pixels. The test uses an isolated home and preserves MIME defaults.
+
+## License
+
+**No Anthropic, No Claude** applies under the
+[Misty Media Source License 1.0](LICENSE) to original material controlled by
+the licensor. It prohibits use by or on behalf of Anthropic and submitting
+covered material to Claude, including Claude Code and integrations. Personal
+media files are outside the scope of these terms. Read the complete license
+with `misty-media --license` or in the installed `share/doc/misty-media/LICENSE`.
+
+**All earlier versions**, including v0.0.1, v0.0.2 and pre-release revisions,
+are also offered under these terms for material the licensor controls.
+Existing [GPLv3](https://choosealicense.com/licenses/gpl-3.0/) rights remain
+intact. The maintainer asks everyone using those rights to respect the same
+restriction voluntarily. Historical tags remain unchanged.
+
+Third-party components keep their own licenses. The desktop application
+uses [Slint's royalty-free license 2.0](https://slint.dev/legal/royalty-free/2.0/)
+with the AboutSlint widget in **About**.

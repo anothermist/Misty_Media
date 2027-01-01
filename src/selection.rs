@@ -272,7 +272,7 @@ pub fn languages(text: &str) -> Result<Vec<String>, String> {
                 s.is_empty() || s.len() > 8 || !s.bytes().all(|b| b.is_ascii_alphanumeric())
             })
         {
-            return Err("Use language codes such as rus, ukr, eng or en-US.".into());
+            return Err("Use language codes such as ja, jpn, en or eng.".into());
         }
         let lang = language(part);
         if !result.contains(&lang) {

@@ -1,69 +1,46 @@
 # Resume checkpoint
 
-## Version 0.0.2
+## Misty Media 0.0.3 verification
 
-Based on c17626f. Cargo files, install.sh, README, ui/main.slint and docs updated. Release build, formatting, 38 tests and staged system reinstall passed. Next publish the release at this commit and reinstall on the desktop. GitHub release authentication and workstation access are unavailable here.
+Branch `development/media-inspector` started at the published v0.0.2 commit
+ca76bf7a5f3acee617ddd233584516a91d23c03d. This build workspace uses a
+reconstructed mirror with verified blob and tree hashes. Use the GitHub
+commit IDs for checkout. The local mirror has a different parent history.
 
+- Changed Cargo.toml and Cargo.lock, LICENSE, README, both installers,
+  desktop metadata and PNG fallback, src/{controller,main,preferences,
+  selection,view}.rs, ui/main.slint, tests/{install.sh,desktop_icon.py,
+  tracks.rs}, docs screenshots and .development notes.
+- Baseline passed 32 tests with 6 optional checks skipped. The first
+  0.0.3 run passed 35 standard and 41 extended tests. Debug build, format,
+  staging and GTK icon discovery passed. A private Wayland connection
+  recorded the ID actually sent by the app. Test-only HDR scripts ran.
+- Language and title hints are examples. Audio language aliases normalize
+  to jpn then eng. No settings migration is needed. The new license offer
+  names all earlier revisions while respecting rights previously granted.
+- Repeating verification after a wording refinement. Finish Clippy, check
+  the release binary and rerun the isolated installer with that binary.
+  Then update the tested GitHub commit and remaining checks below.
+- No existing tags or MIME defaults changed. The installer supports a full
+  commit as the second argument for reproducible installation before tagging.
 
-## Current stage
+## Workstation checks
 
-The implementation in TRACK_SELECTION.md is complete on the development
-branch. The last tested code commit is c3658cec26df0a372128497a4a7193ead8b5a715.
-Only documentation and verification notes follow it. Read this checkpoint
-before using older release notes. The GitHub tag installer does not select
-this branch. No tags or MIME defaults were changed.
+1. On GNOME Wayland, quit previous windows, launch from the application grid
+   and verify the same icon in the dash and switcher. Check the native
+   picker, drag and drop, clipboard, display scaling and Clapper handoff.
+2. Open a real MKV, check automatic Japanese then English audio, Full or
+   Forced subtitles and an explicit override with MPV. A player can make
+   its own choice when the subtitle fallback is Player default.
+3. Test SDR and HDR with trusted executable paths. Confirm Stop, EOF and
+   close restore the physical display. A forced kill or power loss may
+   leave a marker. Check playback and use manual Disable when safe.
+4. Keep current branch edits safe and preserve historical tags. Follow
+   README for build prerequisites, installation and verification.
 
-The workspace copy was reconstructed from GitHub with checked blob hashes.
-Use the remote commit IDs below. The local mirror has different commit IDs.
-Each published tree matched the local Git tree before a fast-forward update.
+## Limits
 
-- 9f953eb fixed MPV verification, identity checks, HDR error propagation,
-  config preservation and ambiguous indices. Changes are in src/{config,
-  media,mpv,controller,playback,hdr}.rs, ui/main.slint and tests/lifecycle.rs.
-- 08323ed added typed config, selection.rs, media evidence and tests/tracks.rs.
-- 3d241ad added src/preferences.rs, src/{main,controller,view}.rs,
-  ui/main.slint, README and docs screenshots.
-- c3658ec added keyboard focus, concurrent background config edits and
-  MPV integration with saved preferences.
-
-## Current verification
-
-The clean baseline passed 22 tests on the build host. Regressions reproduced
-before repairs included invalid stream indices, unverified MPV ID responses,
-lost extension keys, failed HDR cleanup reporting, keyboard focus and UI writes.
-
-- Rust 1.101.0 and Slint 1.19.1 on Linux x86_64. Debug and release built with
-  Cargo.lock. Formatting and all-target Clippy with warnings denied passed.
-- The standard test run passed 32 tests with six opt-in checks skipped.
-  The extended run passed all 38 tests, including all six external checks.
-- Real MPV 0.40 used null outputs. VLC 3.0.24 used dummy outputs. FFmpeg,
-  ffprobe, MediaInfo, ExifTool and isolated GIO Trash were exercised.
-  HDR enable and disable used disposable fixture scripts only.
-- Offscreen Slint renders covered 960x620, 1250x824 and 1880x980.
-  Space, Tab and language input were dispatched in the subtitle dialog.
-  The renderer also received a 1.5 scale factor change.
-- sh tests/install.sh passed. Both release installation modes were staged
-  with DESTDIR and matched the original release binary. The desktop entry
-  passed desktop-file-validate. Version and help output worked.
-
-## Next steps
-
-1. On the target workstation check git status and preserve local edits.
-   Fetch development/media-inspector, fast-forward only, and run
-   cargo run --release --locked from that branch. Check the current version with --version.
-2. Verify the native picker, drop, icons, scrolling and clipboard on GNOME
-   Wayland. Check real display scaling, keyboard traversal and Clapper handoff.
-3. Enable Audio and Subtitle preferences for MPV. Test rus and Full with the
-   original MKV, then Forced, Off and a manual row. Check selected tracks in
-   the player. The original file was not available to the build host.
-4. With trusted executable paths, test real SDR and HDR output, stop, EOF and
-   close. Independently confirm display state. Do not run unverified commands.
-5. Write down workstation findings before the next commit.
-
-## Known limits
-
-Offscreen renders cannot verify the compositor or hardware. VLC track
-selection is gated on two probes agreeing on Matroska order. Backgrounding
-scripts cannot provide a reliable playback lifetime. A forced kill or
-power loss can leave a pending HDR marker. Check the display and use the
-manual Disable action when safe. No physical HDR scripts ran here.
+This host has no live GNOME session, original media, user scripts or HDR
+hardware. The Wayland test verifies the transmitted ID only. VLC control
+requires two probes agreeing on Matroska order. Detached players cannot
+prove the end of playback. See FINDINGS.md and DECISIONS.md for context.

@@ -1,8 +1,8 @@
 [package]
 name = "misty-media"
-version = "0.0.2"
+version = "0.0.3"
 edition = "2024"
-license = "GPL-3.0-only"
+license-file = "LICENSE"
 description = "Desktop media inspector and configurable launcher for Linux"
 
 [dependencies]

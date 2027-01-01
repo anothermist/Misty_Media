@@ -96,6 +96,20 @@ mod tests {
     };
 
     #[test]
+    fn empty_preference_fields_do_not_save_the_hints() {
+        platform::set_platform(Box::new(crate::view::tests::Offscreen)).unwrap();
+        let ui = MainWindow::new().unwrap();
+        let mut cfg = Config::default();
+        for modal in [AUDIO, SUBTITLES] {
+            open(&ui, &cfg, modal);
+            assert!(ui.get_languages().is_empty());
+            assert!(ui.get_preferred_title().is_empty());
+            apply(&ui, &mut cfg).unwrap();
+        }
+        assert_eq!(cfg, Config::default());
+    }
+
+    #[test]
     fn keyboard_toggle_then_tab_into_languages() {
         platform::set_platform(Box::new(crate::view::tests::Offscreen)).unwrap();
         let ui = MainWindow::new().unwrap();

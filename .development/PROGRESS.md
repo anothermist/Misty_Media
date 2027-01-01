@@ -49,3 +49,10 @@ Console now occupies a separate page. Independent track lists, equal header butt
 
 - [x] Final verification at c3658ec. Standard suite 32 passed, 6 skipped. Extended suite 38 passed. Debug, release, formatting, strict Clippy and staged installation passed. No hardware or compositor claims.
 Version 0.0.2 moves Console before About. Release build and staged reinstall passed.
+
+## 0.0.3
+- [x] Verified the ca76bf7 source tree and read the release and track notes.
+- [x] Added field examples, version metadata, license text and attribution.
+- [x] Bound launcher and window IDs. Checked the debug binary's Wayland request and staged and isolated user installs.
+- [x] First extended run passed all 41 tests. Reviewed the updated preference and About snapshots.
+- [ ] Finish the repeated checks, Clippy and release reinstallation.

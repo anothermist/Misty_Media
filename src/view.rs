@@ -181,6 +181,15 @@ pub(crate) mod tests {
                 }
                 if modal == 6 || modal == 7 {
                     crate::preferences::open(&ui, &cfg, modal);
+                    if w == 1250 {
+                        // Show the empty-field examples in the documentation snapshots.
+                        ui.set_languages("".into());
+                        ui.set_preferred_title("".into());
+                        if modal == crate::preferences::SUBTITLES {
+                            ui.set_sdh(2);
+                            ui.set_sub_fallback(1);
+                        }
+                    }
                 }
                 ui.set_console_page(modal == -1);
                 ui.set_modal(modal.max(0));
