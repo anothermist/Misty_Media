@@ -46,27 +46,28 @@ Version 0.0.3 adds audio and subtitle examples, gives the running window
 the same identity as the GNOME launcher and installs both SVG and PNG icons.
 The installer preserves your settings and default applications.
 
-Once the v0.0.3 tag is published, install Git and the build requirements above.
-Run as a regular user. The installer checks out the tag in a temporary directory
-and builds from source with Cargo.lock. Only the final system installation
-uses sudo. The first build can take several minutes.
+Install Git, curl and the build requirements above. Quit running instances
+and run this as a regular user. This command pins the 0.0.3 source commit
+and works before the version tag is published. The installer checks the
+commit ID, builds in a temporary directory with Cargo.lock and uses sudo
+only for the final system installation. The first build can take several minutes.
 
 ```sh
 # Run on (DESKTOP)
 (
     set -eu
+    rev=d7c67c8c50755d0d690d2033419f3df1558a4c49
     script=$(mktemp)
     trap 'rm -f "$script"' EXIT
-    curl -fsSL https://raw.githubusercontent.com/anothermist/Misty_Media/v0.0.3/install.sh -o "$script"
-    sh "$script" --system
+    curl -fsSL "https://raw.githubusercontent.com/anothermist/Misty_Media/$rev/install.sh" -o "$script"
+    sh "$script" --system "$rev"
     /usr/local/bin/misty-media --version
 )
 ```
 
-To install from a reviewed commit before publication, use the full 40-character
-commit ID in the download URL in place of `v0.0.3` and pass that same ID as
-the second argument after `--system`. The installer verifies the checkout.
-Use `--user` instead of `--system` to install under your account.
+Omitting the commit argument selects the `v0.0.3` tag once published.
+For a per-user installation use `--user` and verify with
+`"$HOME/.local/bin/misty-media" --version`.
 System files go under `/usr/local/bin`, `/usr/local/share/applications`
 and `/usr/local/share/icons/hicolor`. The launcher ID is
 `com.github.anothermist.MistyMedia`. Fully quit older windows after upgrading

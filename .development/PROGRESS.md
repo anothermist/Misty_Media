@@ -55,4 +55,6 @@ Version 0.0.2 moves Console before About. Release build and staged reinstall pas
 - [x] Added field examples, version metadata, license text and attribution.
 - [x] Bound launcher and window IDs. Checked the debug binary's Wayland request and staged and isolated user installs.
 - [x] First extended run passed all 41 tests. Reviewed the updated preference and About snapshots.
-- [ ] Finish the repeated checks, Clippy and release reinstallation.
+- [x] Implementation d7c67c8 is on GitHub. Verified the tree and read back the remote manifest, desktop entry, installer and license.
+- [x] Repeated all 41 extended tests after the final wording update, checked the three screenshots and ran strict Clippy.
+- [x] Built optimized 0.0.2 and 0.0.3. Upgraded and reinstalled in an isolated home and staged system prefix. MIME defaults and settings were byte-identical. Verified the release app ID and icons.

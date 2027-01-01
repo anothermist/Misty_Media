@@ -120,3 +120,11 @@ The debug application sent xdg_toplevel.set_app_id with the desktop file
 stem on a private test WAYLAND_SOCKET. This checks the compiled winit path
 without a live GNOME desktop. The GTK 3 test found the local SVG at 32,
 64 and 128 px and PNG at 256 px, including after reinstall.
+
+The release build also sent the expected ID over WAYLAND_SOCKET.
+The isolated test connection had no session bus or desktop settings portal.
+The installed binary, both icons, desktop entry and license passed validation
+after an in-place upgrade and a second installation. The bootstrap fixture
+used a local Git URL substitution and passed an existing build to the real
+packaging installer. The published commit and its installer were checked
+through GitHub independently.
