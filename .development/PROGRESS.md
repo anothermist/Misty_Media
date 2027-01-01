@@ -46,3 +46,5 @@ Console now occupies a separate page. Independent track lists, equal header butt
 - [x] UI, setting drafts, player fallback, manual overrides, reasons, 22-track renders at three sizes and a simulated scale change.
 
 - [x] Keyboard draft editing, serialized background writes, concurrent edits and generated MKV with automatic MPV selection.
+
+- [x] Final verification at c3658ec. Standard suite 32 passed, 6 skipped. Extended suite 38 passed. Debug, release, formatting, strict Clippy and staged installation passed. No hardware or compositor claims.

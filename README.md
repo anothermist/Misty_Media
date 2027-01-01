@@ -39,6 +39,10 @@ a dash.
 
 ## Install version 0.0.1 from GitHub
 
+For the latest track preferences, use the development branch checkout
+and the installation instructions below. The tag installer builds only
+the tagged source.
+
 Once the v0.0.1 tag is published, install Git and the build requirements above.
 Run as a regular user. The installer checks out the tag in a temporary directory
 and builds from source with Cargo.lock. Only the final system installation
@@ -181,6 +185,8 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 cargo test --locked -- --include-ignored
 cargo build --locked
+cargo build --release --locked
+sh tests/install.sh
 ```
 
 The extended tests use FFmpeg, MediaInfo, ExifTool, GIO, GNU timeout, MPV

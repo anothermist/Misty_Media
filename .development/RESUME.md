@@ -2,70 +2,58 @@
 
 ## Current stage
 
-Concurrency and keyboard fixes verified. Final build and integration checks in progress.
+The implementation in TRACK_SELECTION.md is complete on the development
+branch. The last tested code commit is c3658cec26df0a372128497a4a7193ead8b5a715.
+Only documentation and verification notes follow it. Read this checkpoint
+before using older release notes. The GitHub tag installer does not select
+this branch. No tags or MIME defaults were changed.
 
-Last synchronized commit 3d241ad43c49d89c4e83d7853e97955b344ebb3d. See git log -1 for the latest checkpoint.
+The workspace copy was reconstructed from GitHub with checked blob hashes.
+Use the remote commit IDs below. The local mirror has different commit IDs.
+Each published tree matched the local Git tree before a fast-forward update.
 
-Files: src/config.rs, src/controller.rs, src/preferences.rs, ui/main.slint, tests/lifecycle.rs.
+- 9f953eb fixed MPV verification, identity checks, HDR error propagation,
+  config preservation and ambiguous indices. Changes are in src/{config,
+  media,mpv,controller,playback,hdr}.rs, ui/main.slint and tests/lifecycle.rs.
+- 08323ed added typed config, selection.rs, media evidence and tests/tracks.rs.
+- 3d241ad added src/preferences.rs, src/{main,controller,view}.rs,
+  ui/main.slint, README and docs screenshots.
+- c3658ec added keyboard focus, concurrent background config edits and
+  MPV integration with saved preferences.
 
-Checks: Strict Clippy, 14 unit, 4 controller and UI, 13 lifecycle tests passed. MPV played tracks chosen from saved preferences with dummy outputs.
+## Current verification
 
-Next: Finish combined suite, verify staged debug and release installers, then update the handoff. No live GNOME session or hardware HDR.
+The clean baseline passed 22 tests on the build host. Regressions reproduced
+before repairs included invalid stream indices, unverified MPV ID responses,
+lost extension keys, failed HDR cleanup reporting, keyboard focus and UI writes.
 
-## Previous release stage
-
-Release candidate 0.0.1 on development/media-inspector. Last successful
-implementation commit 4c13925191730223f6cd7288f1d9fbce6253e527.
-Only checkpoint notes follow. No pending code edits. The UI and Cargo
-changes are in 9c0498c19633970c5ccf032f9934e144638b4c78. The installer
-commit changes install.sh, packaging/install.sh, tests/install.sh, README
-and development notes.
-
-Formatting, strict all-target Clippy, debug build, 16 tests and both staged
-install modes passed. Six external tests were skipped. The release build
-from a temporary local tag installed under DESTDIR and reported 0.0.1.
-Desktop validation passed. No system files or public tags were changed.
-
-Next, the maintainer can publish from the verified commit with
-`gh release create v0.0.1 --repo anothermist/Misty_Media --target 4c13925191730223f6cd7288f1d9fbce6253e527 --title "Misty Media 0.0.1" --notes "Initial Linux release with media inspection, configurable launchers and HDR script support."`
-Then follow the tagged installation section in README and verify GNOME
-integration below. The public download remains untested until publication.
-
-The implementation includes Cargo.toml, Cargo.lock, build.rs, src/*.rs,
-ui/*.slint, ui/misty-media.svg, tests/lifecycle.rs and packaging/.
-README.md and docs/ contain the operating guide and actual rendered views.
-The most recent implementation added src/vlc.rs and the Matroska order
-gate in the media, view, controller and playback modules. No intended local
-changes remain outside Git.
-
-## Previous verification before the version change
-
-- Rust 1.101.0, Slint 1.19.1, Linux x86_64 on a separate build host.
-- cargo fmt --check and cargo clippy --locked --all-targets -- -D warnings.
-- cargo build --locked and cargo build --release --locked.
-- cargo test --locked passed 16 tests with 6 external tests skipped.
-- cargo test --locked -- --include-ignored passed all 22 tests.
-- 60 parallel fixture-suite rounds after the lock fix, all 300 checks passed.
-- MPV 0.40 and VLC 3.0.24 used dummy outputs. HDR scripts were test fixtures.
-- Staged release install, desktop-file-validate, CLI help and version,
-  unchanged pre-existing mimeapps.list and isolated GIO Trash succeeded.
+- Rust 1.101.0 and Slint 1.19.1 on Linux x86_64. Debug and release built with
+  Cargo.lock. Formatting and all-target Clippy with warnings denied passed.
+- The standard test run passed 32 tests with six opt-in checks skipped.
+  The extended run passed all 38 tests, including all six external checks.
+- Real MPV 0.40 used null outputs. VLC 3.0.24 used dummy outputs. FFmpeg,
+  ffprobe, MediaInfo, ExifTool and isolated GIO Trash were exercised.
+  HDR enable and disable used disposable fixture scripts only.
+- Offscreen Slint renders covered 960x620, 1250x824 and 1880x980.
+  Space, Tab and language input were dispatched in the subtitle dialog.
+  The renderer also received a 1.5 scale factor change.
+- sh tests/install.sh passed. Both release installation modes were staged
+  with DESTDIR and matched the original release binary. The desktop entry
+  passed desktop-file-validate. Version and help output worked.
 
 ## Next steps
 
-1. Check out the branch. Read README.md and the other .development files.
-   Check `git status -sb` and preserve any workstation changes.
-2. Run `cargo run --locked --release` on the target GNOME Wayland desktop.
-   Test the native picker, dragging a local file, clipboard, system icons
-   and file manager Open With. The installer does not set MIME defaults.
-3. Test a real SDR video and a known HDR video with MPV. Configure the
-   existing executable paths in HDR settings. Check manual Enable and
-   Disable, then automatic playback, Stop, player close and application
-   close. Confirm the display state independently of script exit status.
-4. Check Clapper launch and window handoff on the target desktop. Its
-   embedded track selection and automatic HDR are disabled. Verify live
-   video, audio, hardware decoding and desktop scaling on the workstation.
-5. Record new findings and commit the next milestone. Keep personal paths,
-   test media and script contents out of the repository.
+1. On the target workstation check git status and preserve local edits.
+   Fetch development/media-inspector, fast-forward only, and run
+   cargo run --release --locked from that branch. The version remains 0.0.1.
+2. Verify the native picker, drop, icons, scrolling and clipboard on GNOME
+   Wayland. Check real display scaling, keyboard traversal and Clapper handoff.
+3. Enable Audio and Subtitle preferences for MPV. Test rus and Full with the
+   original MKV, then Forced, Off and a manual row. Check selected tracks in
+   the player. The original file was not available to the build host.
+4. With trusted executable paths, test real SDR and HDR output, stop, EOF and
+   close. Independently confirm display state. Do not run unverified commands.
+5. Write down workstation findings before the next commit.
 
 ## Known limits
 

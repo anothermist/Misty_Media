@@ -69,3 +69,6 @@ Verify staged user and system installations, confirm the tagged build and record
 
 ## Track selection revision
 Complete the compact inspector and console split, then follow TRACK_SELECTION.md for automatic selection and full engineering review.
+
+## Completion
+Implementation and build-host acceptance are recorded in RESUME.md. The remaining checks require the workstation display and media.
