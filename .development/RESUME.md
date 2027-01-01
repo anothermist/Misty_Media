@@ -1,5 +1,10 @@
 # Resume checkpoint
 
+## Version 0.0.2
+
+Based on c17626f. Cargo files, install.sh, README, ui/main.slint and docs updated. Release build, formatting, 38 tests and staged system reinstall passed. Next publish the release at this commit and reinstall on the desktop. GitHub release authentication and workstation access are unavailable here.
+
+
 ## Current stage
 
 The implementation in TRACK_SELECTION.md is complete on the development
@@ -45,7 +50,7 @@ lost extension keys, failed HDR cleanup reporting, keyboard focus and UI writes.
 
 1. On the target workstation check git status and preserve local edits.
    Fetch development/media-inspector, fast-forward only, and run
-   cargo run --release --locked from that branch. The version remains 0.0.1.
+   cargo run --release --locked from that branch. Check the current version with --version.
 2. Verify the native picker, drop, icons, scrolling and clipboard on GNOME
    Wayland. Check real display scaling, keyboard traversal and Clapper handoff.
 3. Enable Audio and Subtitle preferences for MPV. Test rus and Full with the

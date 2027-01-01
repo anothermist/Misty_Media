@@ -15,7 +15,7 @@ done
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
-tag=v0.0.1
+tag=v0.0.2
 git clone --depth 1 --branch "$tag" https://github.com/anothermist/Misty_Media.git "$tmp/source"
 cd "$tmp/source"
 git describe --tags --exact-match --match "$tag" HEAD >/dev/null

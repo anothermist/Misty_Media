@@ -8,7 +8,7 @@ Opening a file never starts playback or switches HDR.
 
 Slint rendered this example from test metadata. Launcher availability and
 icons depend on the applications installed on your desktop.
-The **About** button next to HDR settings shows the [installed version and license](docs/about.png).
+The **About** button next to Console shows the [installed version and license](docs/about.png).
 
 ## Run on Linux
 
@@ -37,13 +37,11 @@ shorter raster edges to accommodate portraits and cropped films. The exact
 pixel size appears below the class. Unknown properties stay empty or show
 a dash.
 
-## Install version 0.0.1 from GitHub
+## Install version 0.0.2 from GitHub
 
-For the latest track preferences, use the development branch checkout
-and the installation instructions below. The tag installer builds only
-the tagged source.
+Version 0.0.2 includes automatic audio and subtitle preferences.
 
-Once the v0.0.1 tag is published, install Git and the build requirements above.
+Once the v0.0.2 tag is published, install Git and the build requirements above.
 Run as a regular user. The installer checks out the tag in a temporary directory
 and builds from source with Cargo.lock. Only the final system installation
 uses sudo. The first build can take several minutes.
@@ -54,7 +52,7 @@ uses sudo. The first build can take several minutes.
     set -eu
     script=$(mktemp)
     trap 'rm -f "$script"' EXIT
-    curl -fsSL https://raw.githubusercontent.com/anothermist/Misty_Media/v0.0.1/install.sh -o "$script"
+    curl -fsSL https://raw.githubusercontent.com/anothermist/Misty_Media/v0.0.2/install.sh -o "$script"
     sh "$script" --system
     /usr/local/bin/misty-media --version
 )
