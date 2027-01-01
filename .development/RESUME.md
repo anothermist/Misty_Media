@@ -2,13 +2,22 @@
 
 ## Current stage
 
-Preparing release 0.0.1 on development/media-inspector. Last tested UI commit
-9c0498c19633970c5ccf032f9934e144638b4c78. Cargo version, Open placement,
-About panel and screenshots updated. Debug build and 16 tests passed.
-Working files include install.sh, packaging/install.sh, tests/install.sh,
-README.md and .development notes. Both staged scopes passed. Finish the
-offline tag build and confirm the installed version before publishing.
-The public tag and release are pending the maintainer's command.
+Release candidate 0.0.1 on development/media-inspector. Last successful
+implementation commit 4c13925191730223f6cd7288f1d9fbce6253e527.
+Only checkpoint notes follow. No pending code edits. The UI and Cargo
+changes are in 9c0498c19633970c5ccf032f9934e144638b4c78. The installer
+commit changes install.sh, packaging/install.sh, tests/install.sh, README
+and development notes.
+
+Formatting, strict all-target Clippy, debug build, 16 tests and both staged
+install modes passed. Six external tests were skipped. The release build
+from a temporary local tag installed under DESTDIR and reported 0.0.1.
+Desktop validation passed. No system files or public tags were changed.
+
+Next, the maintainer can publish from the verified commit with
+`gh release create v0.0.1 --repo anothermist/Misty_Media --target 4c13925191730223f6cd7288f1d9fbce6253e527 --title "Misty Media 0.0.1" --notes "Initial Linux release with media inspection, configurable launchers and HDR script support."`
+Then follow the tagged installation section in README and verify GNOME
+integration below. The public download remains untested until publication.
 
 The implementation includes Cargo.toml, Cargo.lock, build.rs, src/*.rs,
 ui/*.slint, ui/misty-media.svg, tests/lifecycle.rs and packaging/.
