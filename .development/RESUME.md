@@ -2,7 +2,9 @@
 
 ## Current stage
 
-Misty Media 0.1.0 is ready for a GNOME workstation test on branch
+Header and About dialog complete for 0.0.1, based on 86fd006. Cargo files, controller, view, Slint UI, README and snapshots updated. Offline debug build and 16 tests passed, six external checks skipped. Next verify the system installer in staging. No release published.
+
+Previous build 0.1.0 is ready for a GNOME workstation test on branch
 `development/media-inspector`. Last tested implementation commit
 `089a51a37dde1d1da48886f561c9efa06e54996d`. The follow-up commit changes
 only .development/PROGRESS.md, .development/FINDINGS.md and this file.

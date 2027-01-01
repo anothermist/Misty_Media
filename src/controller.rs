@@ -419,6 +419,7 @@ pub fn run(path: Option<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
         .backend_name("winit".into())
         .select()?;
     let ui = MainWindow::new()?;
+    ui.set_app_version(env!("CARGO_PKG_VERSION").into());
     let state = Rc::new(RefCell::new(State::new(misty_media::config::dir()?, &ui)));
     macro_rules! wire{
         ($event:ident,|$s:ident,$w:ident $(,$arg:ident)*|$body:expr)=>{{

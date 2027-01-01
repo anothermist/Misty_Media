@@ -31,3 +31,4 @@
 - [x] Final debug and release builds, 16 standard tests and all 22 extended
   tests, formatting, strict Clippy and staging completed for 089a51a.
 - [ ] Verify target GNOME shell, display switching and Clapper window handoff.
+Updated header, About dialog and Cargo version to 0.0.1. Verified snapshots at 960 and 1250 pixels.

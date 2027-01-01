@@ -128,6 +128,7 @@ pub(crate) mod tests {
     fn render_layouts() {
         platform::set_platform(Box::new(Offscreen)).unwrap();
         let ui = MainWindow::new().unwrap();
+        ui.set_app_version(env!("CARGO_PKG_VERSION").into());
         let ff = serde_json::json!({"format":{"format_name":"matroska,webm","duration":5741,"bit_rate":12766292},
             "streams":[{"codec_type":"video","width":3840,"height":2160,"codec_name":"hevc","profile":"Main 10","bits_per_raw_sample":"10","avg_frame_rate":"24000/1001","color_transfer":"smpte2084","color_primaries":"bt2020"},
             {"index":1,"codec_type":"audio","codec_name":"eac3","sample_rate":48000,"channel_layout":"5.1","bit_rate":640000,"tags":{"language":"eng","title":"Original"},"disposition":{"default":1}},
@@ -148,6 +149,7 @@ pub(crate) mod tests {
             (1250, 824, 2),
             (1250, 824, 1),
             (1250, 824, 3),
+            (1250, 824, 5),
         ] {
             ui.set_modal(modal);
             ui.window().set_size(PhysicalSize::new(w, h));

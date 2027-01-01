@@ -8,6 +8,7 @@ Opening a file never starts playback or switches HDR.
 
 Slint rendered this example from test metadata. Launcher availability and
 icons depend on the applications installed on your desktop.
+The **About** button next to HDR settings shows the [installed version and license](docs/about.png).
 
 ## Run on Linux
 
@@ -29,7 +30,7 @@ cargo build --locked
 cargo run --locked
 ```
 
-Use **Open file**, drop a file onto the window or pass one or more local
+Use **Open**, drop a file onto the window or pass one or more local
 paths after `--`. Each command-line path opens its own inspector. Click a
 property value to read long text. Resolution classes use the longer and
 shorter raster edges to accommodate portraits and cropped films. The exact
