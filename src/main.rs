@@ -1,4 +1,5 @@
 mod controller;
+mod preferences;
 mod view;
 slint::include_modules!();
 

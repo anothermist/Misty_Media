@@ -1,4 +1,4 @@
-use crate::{MainWindow, view};
+use crate::{MainWindow, preferences, view};
 use misty_media::{
     apps::{self, Adapter, App},
     config::{Config, Hdr},
@@ -166,8 +166,8 @@ impl State {
         }
         let app = apps::resolve(&current.apps, &self.cfg.slots(current.media.kind)[i]);
         let selected = Selection {
-            audio: ui.get_aid(),
-            subtitle: ui.get_sid(),
+            audio: ui.get_effective_aid(),
+            subtitle: ui.get_effective_sid(),
         };
         let selection = match app.adapter {
             Adapter::Mpv => selected,
@@ -268,6 +268,7 @@ impl State {
                 }
                 cfg.hdr = hdr;
             }
+            preferences::AUDIO | preferences::SUBTITLES => preferences::apply(ui, &mut cfg)?,
             _ => return Err("Invalid dialog".into()),
         }
         cfg.save(&self.dir).map_err(|e| e.to_string())?;
@@ -275,6 +276,7 @@ impl State {
         if let Some(c) = &self.current {
             let slot = ui.get_slot();
             view::launchers(ui, &self.cfg, &c.media, &c.apps);
+            preferences::resolve(ui, &self.cfg, &c.media);
             if ui.get_modal() == 1 {
                 ui.set_slot(self.editing as i32)
             } else {
@@ -352,6 +354,7 @@ impl State {
                     self.console.push(format!("[probe] {note}"), false)
                 }
                 view::launchers(ui, &self.cfg, &c.media, &c.apps);
+                preferences::resolve(ui, &self.cfg, &c.media);
                 view::show(ui, &c.media);
                 self.current = Some(c);
                 message(ui, "Ready")
@@ -454,6 +457,14 @@ pub fn run(path: Option<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
     wire!(on_browse, |s, w, i| s.pick(w, i));
     wire!(on_play, |s, w, i| s.play(w, i as usize));
     wire!(on_configure, |s, w, i| s.configure(w, i as usize));
+    wire!(on_track_settings, |s, w, dialog| preferences::open(
+        w, &s.cfg, dialog
+    ));
+    wire!(on_reset_preferences, |_s, w| preferences::open(
+        w,
+        &Config::default(),
+        w.get_modal()
+    ));
     wire!(on_inspect_settings, |s, w| s.settings(w));
     wire!(on_manual, |s, w, on| s.manual(w, on));
     wire!(on_save, |s, w| if let Err(e) = s.save(w) {
@@ -581,6 +592,11 @@ mod tests {
             thread::sleep(Duration::from_millis(30))
         }
         assert!(ui.get_playing(), "{}", ui.get_console());
+        assert!(!ui.get_console_page());
+        let hidden = ui.get_console();
+        ui.set_console_page(true);
+        assert_eq!(ui.get_console(), hidden);
+        ui.set_console_page(false);
         assert!(
             ui.get_console().contains("Track selection accepted"),
             "{}",
@@ -600,5 +616,79 @@ mod tests {
         assert!(ui.get_problem().contains("changed"));
         assert!(media.is_file());
         fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn drafts_auto_manual_and_launcher_switch() {
+        slint::platform::set_platform(Box::new(crate::view::tests::Offscreen)).unwrap();
+        let ui = MainWindow::new().unwrap();
+        let root = std::env::temp_dir().join(format!("misty-prefs-{}", std::process::id()));
+        fs::create_dir(&root).unwrap();
+        let mut state = State::new(root.clone(), &ui);
+        let path = root.join("data.mkv");
+        fs::write(&path, b"test").unwrap();
+        let ff = serde_json::json!({"streams":[
+         {"index":0,"codec_type":"video"},
+         {"index":2,"codec_type":"audio","tags":{"language":"eng"}},
+         {"index":5,"codec_type":"audio","tags":{"language":"rus"}},
+         {"index":6,"codec_type":"subtitle","tags":{"language":"rus","title":"Forced"},"disposition":{"default":1}},
+         {"index":9,"codec_type":"subtitle","tags":{"language":"rus","title":"Full"}}
+        ]});
+        let media = misty_media::media::normalize(&path, 4, &ff, &serde_json::Value::Null).unwrap();
+        let mut apps = apps::discover(Kind::Video);
+        apps[0].available = true;
+        apps[1].available = true;
+        state.complete(
+            &ui,
+            Ok(ResultView::Media(Box::new(Inspected {
+                stamp: FileStamp::read(&path).unwrap(),
+                trashable: true,
+                media,
+                apps,
+                path,
+            }))),
+        );
+        assert_eq!(ui.get_effective_sid(), -1);
+        preferences::open(&ui, &state.cfg, preferences::SUBTITLES);
+        ui.set_languages("ru, eng".into());
+        ui.set_use_preferences(true);
+        assert_eq!(ui.get_sub_style(), 0);
+        state.save(&ui).unwrap();
+        wait(&mut state, &ui);
+        assert_eq!(ui.get_effective_sid(), 9);
+        ui.set_sid(-2);
+        assert_eq!(ui.get_effective_sid(), -2);
+        ui.set_slot(1);
+        preferences::open(&ui, &state.cfg, preferences::AUDIO);
+        ui.set_use_preferences(true);
+        ui.set_languages("rus".into());
+        state.save(&ui).unwrap();
+        wait(&mut state, &ui);
+        assert_eq!(ui.get_slot(), 1);
+        assert_eq!(ui.get_effective_sid(), -2);
+        ui.set_slot(0);
+        assert_eq!(ui.get_effective_aid(), 5);
+        ui.set_aid(2);
+        assert_eq!(ui.get_effective_aid(), 2);
+        ui.set_sid(9);
+        preferences::open(&ui, &state.cfg, preferences::SUBTITLES);
+        ui.set_sub_style(1);
+        state.save(&ui).unwrap();
+        wait(&mut state, &ui);
+        assert_eq!(ui.get_effective_sid(), 9);
+        ui.set_sid(-1);
+        assert_eq!(ui.get_effective_sid(), 6);
+        preferences::open(&ui, &Config::default(), preferences::SUBTITLES);
+        assert!(!ui.get_use_preferences());
+        assert_eq!(ui.get_sub_style(), 0);
+        // Discard the draft and reopen from the saved document.
+        preferences::open(&ui, &Config::load(&root).unwrap(), preferences::SUBTITLES);
+        assert_eq!(ui.get_sub_style(), 1);
+        ui.set_languages("invalid".into());
+        assert!(state.save(&ui).is_err());
+        assert_eq!(Config::load(&root).unwrap(), state.cfg);
+        view::show(&ui, &state.current.as_ref().unwrap().media);
+        assert_eq!((ui.get_aid(), ui.get_sid()), (-1, -1));
+        fs::remove_dir_all(root).unwrap();
     }
 }

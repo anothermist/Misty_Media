@@ -129,56 +129,93 @@ pub(crate) mod tests {
         platform::set_platform(Box::new(Offscreen)).unwrap();
         let ui = MainWindow::new().unwrap();
         ui.set_app_version(env!("CARGO_PKG_VERSION").into());
-        let ff = serde_json::json!({"format":{"format_name":"matroska,webm","duration":5741,"bit_rate":12766292},
+        let mut ff = serde_json::json!({"format":{"format_name":"matroska,webm","duration":5741,"bit_rate":12766292},
             "streams":[{"codec_type":"video","width":3840,"height":2160,"codec_name":"hevc","profile":"Main 10","bits_per_raw_sample":"10","avg_frame_rate":"24000/1001","color_transfer":"smpte2084","color_primaries":"bt2020"},
             {"index":1,"codec_type":"audio","codec_name":"eac3","sample_rate":48000,"channel_layout":"5.1","bit_rate":640000,"tags":{"language":"eng","title":"Original"},"disposition":{"default":1}},
             {"index":3,"codec_type":"audio","codec_name":"aac","sample_rate":48000,"channel_layout":"stereo","bit_rate":192000,"tags":{"language":"deu","title":"Commentary"}},
             {"index":4,"codec_type":"subtitle","codec_name":"subrip","tags":{"language":"eng","title":"Full"},"disposition":{"hearing_impaired":1}},
             {"index":5,"codec_type":"subtitle","codec_name":"subrip","tags":{"language":"eng","title":"Signs and dialogue"},"disposition":{"forced":1}}]});
+        for i in 6..24 {
+            let sub = i % 2 == 0;
+            let lang = ["rus", "ukr", "fra", "spa", "jpn", "ita"][(i / 2) % 6];
+            let title = match i {
+                6 => "Forced",
+                8 => "Full · Studio edition with extended translated dialogue and signs",
+                7 => "Theatrical dub",
+                9 => "Alternate mix",
+                _ if sub => "Full",
+                _ => "Original mix",
+            };
+            ff["streams"]
+                .as_array_mut()
+                .unwrap()
+                .push(serde_json::json!({
+                    "index":i,"codec_type":if sub{"subtitle"}else{"audio"},
+                    "codec_name":if sub{"ass"}else{"ac3"},
+                    "sample_rate":48000,"channel_layout":"5.1","bit_rate":384000,
+                    "tags":{"language":lang,"title":title}
+                }));
+        }
         let mi = serde_json::json!({"media":{"track":[{"@type":"General","Format":"Matroska"},{"@type":"Video","HDR_Format":"HDR10+"},{"@type":"Audio","StreamOrder":"1"},{"@type":"Audio","StreamOrder":"3"},{"@type":"Text","StreamOrder":"4"}]}});
         let name = "Aurora · Northern Lights.mkv";
         let m = misty_media::media::normalize(Path::new(name), 8589934592, &ff, &mi).unwrap();
         ui.set_filename(name.into());
         let mut apps = apps::discover(m.kind);
         apps[0].available = true;
-        launchers(&ui, &Config::default(), &m, &apps);
+        let mut cfg = Config::default();
+        cfg.audio_track.enabled = true;
+        cfg.audio_track.languages = vec!["eng".into(), "ukr".into()];
+        cfg.audio_track.title = "Original".into();
+        cfg.subtitle_track.enabled = true;
+        cfg.subtitle_track.languages = vec!["eng".into(), "rus".into()];
+        launchers(&ui, &cfg, &m, &apps);
         show(&ui, &m);
+        crate::preferences::resolve(&ui, &cfg, &m);
         ui.show().unwrap();
-        for (w, h, modal) in [
-            (1250, 824, 0),
-            (960, 620, 0),
-            (1250, 824, 2),
-            (1250, 824, 1),
-            (1250, 824, 3),
-            (1250, 824, 5),
-            (1250, 824, -1),
-        ] {
-            ui.set_console_page(modal == -1);
-            ui.set_modal(modal.max(0));
-            if modal == -1 {
-                ui.set_console("[inspect] Aurora · Northern Lights.mkv".into());
-            }
-            ui.window().set_size(PhysicalSize::new(w, h));
-            let pixels = ui.window().take_snapshot().unwrap();
-            assert_eq!((pixels.width(), pixels.height()), (w, h));
-            assert!(
-                pixels
-                    .as_bytes()
-                    .as_chunks::<4>()
-                    .0
-                    .iter()
-                    .any(|c| c[0] > 100)
-            );
-            if let Some(dir) = std::env::var_os("MISTY_SNAPSHOTS") {
-                image::save_buffer(
-                    Path::new(&dir).join(format!("{w}-{modal}.png")),
-                    pixels.as_bytes(),
-                    w,
-                    h,
-                    image::ColorType::Rgba8,
-                )
-                .unwrap();
+        assert_eq!(ui.get_effective_aid(), 1);
+        assert_eq!(ui.get_effective_sid(), 4);
+        for (w, h) in [(960, 620), (1250, 824), (1880, 980)] {
+            for modal in [0, 6, 7, -1, 2, 1, 3, 5] {
+                if modal > 0 && modal < 6 && w != 1250 {
+                    continue;
+                }
+                if modal == 6 || modal == 7 {
+                    crate::preferences::open(&ui, &cfg, modal);
+                }
+                ui.set_console_page(modal == -1);
+                ui.set_modal(modal.max(0));
+                if modal == -1 {
+                    ui.set_console("[inspect] Aurora · Northern Lights.mkv".into());
+                }
+                ui.window().set_size(PhysicalSize::new(w, h));
+                let pixels = ui.window().take_snapshot().unwrap();
+                assert_eq!((pixels.width(), pixels.height()), (w, h));
+                assert!(
+                    pixels
+                        .as_bytes()
+                        .as_chunks::<4>()
+                        .0
+                        .iter()
+                        .any(|c| c[0] > 100)
+                );
+                if let Some(dir) = std::env::var_os("MISTY_SNAPSHOTS") {
+                    image::save_buffer(
+                        Path::new(&dir).join(format!("{w}-{modal}.png")),
+                        pixels.as_bytes(),
+                        w,
+                        h,
+                        image::ColorType::Rgba8,
+                    )
+                    .unwrap();
+                }
             }
         }
+        ui.set_modal(0);
+        ui.set_console_page(false);
+        ui.window()
+            .dispatch_event(platform::WindowEvent::ScaleFactorChanged { scale_factor: 1.5 });
+        ui.window().set_size(PhysicalSize::new(1880, 980));
+        let pixels = ui.window().take_snapshot().unwrap();
+        assert_eq!((pixels.width(), pixels.height()), (1880, 980));
     }
 }

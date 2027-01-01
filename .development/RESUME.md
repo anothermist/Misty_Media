@@ -2,15 +2,15 @@
 
 ## Current stage
 
-Resolver and migration verified. Begin Slint preferences and controller wiring.
+Both dialogs and selection previews implemented. Begin keyboard, concurrency and end-to-end review.
 
-Last synchronized commit 9f953ebb157e187fed6abb0e13c857524b2059e4. See git log -1 for the latest checkpoint.
+Last synchronized commit 08323edfc0b4ecc5f285b7e5acb64715480cdeaf. See git log -1 for the latest checkpoint.
 
-Files: src/config.rs, src/media.rs, src/selection.rs, src/lib.rs, tests/tracks.rs.
+Files: src/controller.rs, src/view.rs, src/preferences.rs, src/main.rs, ui/main.slint, README.md, docs.
 
-Checks: 13 unit and 7 resolver tests passed. Three audio and seven subtitle fixture resolves Russian Full to row 2 and Forced to row 1.
+Checks: Debug build and all three controller and render tests passed. Captured 960x620, 1250x824 and 1880x980 with 22 tracks. Simulated 150% scale passed.
 
-Next: Connect the two dialogs, preserve manual overrides, add UI tests and exercise both adapters. No live GNOME session or hardware HDR.
+Next: Exercise Tab navigation and async settings writes. Verify release, strict Clippy, combined tests and staged install. No live GNOME session or hardware HDR.
 
 ## Previous release stage
 

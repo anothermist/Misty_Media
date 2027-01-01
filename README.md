@@ -93,9 +93,42 @@ Shell fragments and tilde expansion are unsupported.
 | Foreground executable | Process output, exit status and Stop | Yes for video |
 
 Click the player name to activate its controls. Choose one row per stream type,
-**Auto** for the player default or **Off** for subtitles.
+**Auto** to apply saved rules or **Off** for subtitles. Auto leaves the
+choice to the player until you enable preferences. The highlighted row and
+the reason above it show the requested choice. Click another launcher to
+see whether it supports track selection.
 
-MPV uses the lavf demuxer and a paused start for explicit requests. Playback resumes after MPV accepts its own track IDs matched by
+### Automatic selection
+
+The [Audio preferences](docs/audio-preferences.png) and
+[Subtitle preferences](docs/subtitle-preferences.png) gears are independent.
+Select a supported player, turn on **Select tracks automatically**, enter
+languages in priority order and click **Save**. Use two or three letter
+codes such as `rus, ukr, eng`. The first eligible language wins. Region
+suffixes and common ISO 639 aliases are normalized. Leave the list empty
+to accept any language or use `und` for missing language tags.
+
+- Audio can exclude commentary and audio description. A matching title
+  fragment or dubbing studio is preferred within the language. Default
+  flags break ties before file order. Optionally try a flagged default
+  in another language if no preferred language matches. With no suitable
+  track, the player chooses, so it may still pick an excluded track.
+- Subtitles start in **Full** mode. Select **Forced** for forced dialogue
+  or signs. A positive Forced flag or an explicit title can identify Forced.
+  Full requires an explicit title. Default, SDH and an unset Forced flag
+  never prove Full. Conflicting or unclear types are skipped. SDH is a
+  preference within the requested type. Equal matches use the default flag
+  then stream order. If no track qualifies, **Off** disables subtitles.
+  **Player default** hands control back to the player, which may choose
+  any track.
+- For a Russian dub and complete Russian subtitles enter `rus` in both
+  dialogs, choose **Full** and keep **If no match** on **Off**.
+- A manual row or **Off** takes precedence for the current file until
+  **Auto** is clicked or a new file opens. Saving preferences keeps the
+  current manual choice. **Reset** edits the draft. **Save** persists it
+  and **Cancel** discards it. Unsupported launchers use their own defaults.
+
+MPV uses the lavf demuxer and a paused start for explicit requests. Playback resumes after Misty Media reads back the selected IDs matched by
 type and FFmpeg index. Ambiguous mappings fail with an error.
 
 VLC controls are enabled for Matroska files when MediaInfo and ffprobe
@@ -105,7 +138,6 @@ launchers retain their defaults.
 
 Use **Console** at the top right to open the [playback log](docs/console.png).
 Choose **Inspector** to return. Audio and subtitle lists scroll independently.
-The disabled track gears are reserved for future automatic selection settings.
 The HDR format describes the file, not the active display mode.
 
 The console keeps up to 400 lines and 64 KiB of text. Excess messages may be
