@@ -102,7 +102,7 @@ impl<'a> Session<'a> {
         File::create_new(&marker).map_err(|e|if e.kind()==io::ErrorKind::AlreadyExists{
             io::Error::other("Unfinished HDR session. Verify the display and run Disable in HDR settings.")
         }else{e})?.sync_all()?;
-        let session = Self {
+        let mut session = Self {
             _lock: guard,
             marker,
             disable: &cfg.disable,
@@ -110,7 +110,14 @@ impl<'a> Session<'a> {
             armed: true,
         };
         // Arm before starting. A failing script may already have changed the display.
-        script(&cfg.enable, true, tx)?;
+        if let Err(enable) = script(&cfg.enable, true, tx) {
+            return match session.finish() {
+                Ok(()) => Err(enable),
+                Err(cleanup) => Err(io::Error::other(format!(
+                    "{enable} · HDR cleanup failed: {cleanup}"
+                ))),
+            };
+        }
         Ok(session)
     }
     pub fn finish(&mut self) -> io::Result<()> {

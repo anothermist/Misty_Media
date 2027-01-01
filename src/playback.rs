@@ -80,16 +80,26 @@ impl Request {
         } else {
             None
         };
-        let result = if stop.load(Ordering::Relaxed) {
-            Ok(End::Exited)
-        } else {
-            let mut child = Managed::start(&mut cmd, tx)?;
-            // Close our copy of the child's IPC descriptor after spawning.
-            drop(cmd);
-            supervise(&mut child, ipc, stop, tx, managed)
-        };
-        if let Some(hdr) = session.as_mut() {
-            hdr.finish()?
+        let result = (|| {
+            if stop.load(Ordering::Relaxed) {
+                Ok(End::Exited)
+            } else {
+                let mut child = Managed::start(&mut cmd, tx)?;
+                // Close our copy of the child's IPC descriptor after spawning.
+                drop(cmd);
+                supervise(&mut child, ipc, stop, tx, managed)
+            }
+        })();
+        if let Some(hdr) = session.as_mut()
+            && let Err(cleanup) = hdr.finish()
+        {
+            let context = match &result {
+                Ok(_) => "Playback ended".to_owned(),
+                Err(e) => e.to_string(),
+            };
+            return Err(io::Error::other(format!(
+                "{context} · HDR cleanup failed: {cleanup}"
+            )));
         }
         result
     }

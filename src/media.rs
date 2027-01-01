@@ -271,15 +271,22 @@ pub fn normalize(path: &Path, bytes: u64, ff: &Value, mi: &Value) -> Result<Medi
     } else {
         return Err("No supported media streams found".into());
     };
+    let mut counts = std::collections::HashMap::new();
+    for i in streams.iter().filter_map(|f| f["index"].as_i64()) {
+        *counts.entry(i).or_insert(0usize) += 1;
+    }
+    let valid = |i: &i64| (0..=i32::MAX as i64).contains(i) && counts.get(i) == Some(&1);
     let assoc = |f: &Value, t: &str| {
-        tracks
+        let Some(index) = f["index"].as_i64().filter(valid) else {
+            return &Value::Null;
+        };
+        let mut matched = tracks
             .iter()
-            .find(|x| {
-                x["@type"] == t
-                    && f["index"].as_i64().is_some()
-                    && val(&x["StreamOrder"]) == val(&f["index"])
-            })
-            .unwrap_or(&Value::Null)
+            .filter(|x| x["@type"] == t && val(&x["StreamOrder"]).parse::<i64>() == Ok(index));
+        match (matched.next(), matched.next()) {
+            (Some(one), None) => one,
+            _ => &Value::Null,
+        }
     };
     let mt = if kind == Kind::Image {
         "Image"
@@ -330,6 +337,9 @@ pub fn normalize(path: &Path, bytes: u64, ff: &Value, mi: &Value) -> Result<Medi
                 rows.push(track(&Value::Null, t, t["@type"] == "Text"))
             }
         }
+    }
+    for row in &mut rows {
+        row.index = row.index.filter(valid);
     }
     rows.sort_by_key(|t| t.sub);
     let codec = if kind == Kind::Audio {
@@ -534,4 +544,11 @@ mod tests {
         assert_eq!(m.tracks[0].index, None);
         assert!(normalize(Path::new("one"), 1, &Value::Null, &Value::Null).is_err());
     }
+}
+
+#[test]
+fn ambiguous_streams_are_not_selectable() {
+    let ff = serde_json::json!({"streams":[{"codec_type":"audio","index":4},{"codec_type":"audio","index":4},{"codec_type":"audio","index":-2},{"codec_type":"audio","index":3000000000_i64}]});
+    let m = normalize(Path::new("file.mka"), 50, &ff, &Value::Null).unwrap();
+    assert!(m.tracks.iter().all(|t| t.index.is_none()));
 }

@@ -29,7 +29,8 @@ use std::{
 
 struct Inspected {
     path: PathBuf,
-    stamp: Option<FileStamp>,
+    stamp: FileStamp,
+    trashable: bool,
     media: Media,
     apps: Vec<App>,
 }
@@ -125,12 +126,21 @@ impl State {
         message(ui, "Inspecting media…");
         self.launch(ui, false, move || {
             let path = std::path::absolute(path).map_err(|e| e.to_string())?;
-            let stamp = FileStamp::read(&path).ok();
+            // Inspect and play the same resolved target. Do not offer Trash for
+            // a symlink, even if it is replaced with a regular file later.
+            let trashable = path
+                .symlink_metadata()
+                .map_err(|e| e.to_string())?
+                .is_file();
+            let path = path.canonicalize().map_err(|e| e.to_string())?;
+            let stamp = FileStamp::read(&path).map_err(|e| e.to_string())?;
             let media = probe::inspect(&path)?;
+            stamp.verify().map_err(|e| e.to_string())?;
             let apps = apps::discover(media.kind);
             Ok(ResultView::Media(Box::new(Inspected {
                 path,
                 stamp,
+                trashable,
                 media,
                 apps,
             })))
@@ -189,9 +199,7 @@ impl State {
         ui.set_playing(true);
         message(ui, "Launching player…");
         self.launch(ui, true, move || {
-            if let Some(stamp) = stamp {
-                stamp.verify().map_err(|e| e.to_string())?
-            }
+            stamp.verify().map_err(|e| e.to_string())?;
             req.run(&stop, &tx)
                 .map(ResultView::Finished)
                 .map_err(|e| e.to_string())
@@ -265,9 +273,12 @@ impl State {
         cfg.save(&self.dir).map_err(|e| e.to_string())?;
         self.cfg = cfg;
         if let Some(c) = &self.current {
+            let slot = ui.get_slot();
             view::launchers(ui, &self.cfg, &c.media, &c.apps);
             if ui.get_modal() == 1 {
                 ui.set_slot(self.editing as i32)
+            } else {
+                ui.set_slot(slot);
             }
         }
         ui.set_auto_hdr(self.cfg.hdr.auto);
@@ -294,7 +305,12 @@ impl State {
         if self.job.is_some() || !ui.get_can_delete() || ui.get_modal() != 3 {
             return;
         }
-        let Some(stamp) = self.current.as_ref().and_then(|c| c.stamp.clone()) else {
+        let Some(stamp) = self
+            .current
+            .as_ref()
+            .filter(|c| c.trashable)
+            .map(|c| c.stamp.clone())
+        else {
             return;
         };
         self.launch(ui, true, move || {
@@ -346,7 +362,7 @@ impl State {
                     && self
                         .current
                         .as_ref()
-                        .is_some_and(|c| c.stamp.is_some() && c.media.kind != Kind::Image);
+                        .is_some_and(|c| c.trashable && c.media.kind != Kind::Image);
                 ui.set_can_delete(can);
                 if end == End::Complete {
                     ui.set_progress(1.)

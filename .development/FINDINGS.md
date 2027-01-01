@@ -93,3 +93,10 @@ the installed test packages. Clapper still needs a graphical session test.
 The application lives on development/media-inspector. Target the tested commit explicitly when creating the release. Main has no installer at this checkpoint.
 
 Keep console auto-scroll inside the conditional TextEdit. The outer window cannot reference an ID in the conditional subtree. Snapshots verified at 960x620 and 1250x824.
+
+## Automatic selection review
+High impact: MPV checked command success without reading selected IDs. Stream
+indices could be negative, repeated or exceed Slint's i32. A symlink
+had no identity guard between probing and HDR launch. Configuration rewrites
+dropped unknown keys. Saving any dialog reset the active launcher. An image
+incorrectly gained an empty audio panel. The property popup could hide Stop.

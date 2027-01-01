@@ -84,6 +84,7 @@ pub struct Ipc {
     selection: Selection,
     stats: Stats,
     pending: usize,
+    expected: [Option<Value>; 2],
     started: Instant,
     ready: bool,
     pub reason: Option<String>,
@@ -113,6 +114,7 @@ impl Ipc {
             selection,
             stats: Stats::default(),
             pending: 0,
+            expected: [None, None],
             started: Instant::now(),
             ready: false,
             reason: None,
@@ -176,6 +178,7 @@ impl Ipc {
                 } else {
                     json!(selected_id(&event["data"], kind, index)?)
                 };
+                self.expected[usize::from(key == "sid")] = Some(value.clone());
                 self.send(11, json!(["set_property", key, value]))?;
                 log(tx, format!("[mpv] {key} = {value}"));
                 self.pending += 1;
@@ -183,6 +186,23 @@ impl Ipc {
         } else if id == 11 && self.pending > 0 {
             self.pending -= 1;
             if self.pending == 0 {
+                for (i, key) in ["aid", "sid"].iter().enumerate() {
+                    if self.expected[i].is_some() {
+                        self.send(13 + i as u32, json!(["get_property", key]))?;
+                    }
+                }
+            }
+        } else if matches!(id, 13 | 14) {
+            let expected = self.expected[(id - 13) as usize]
+                .take()
+                .ok_or_else(|| io::Error::other("Unexpected MPV track reply"))?;
+            let actual = &event["data"];
+            if actual != &expected && !(expected == "no" && actual == false) {
+                return Err(io::Error::other(format!(
+                    "MPV track mismatch: requested {expected}, got {actual}"
+                )));
+            }
+            if self.expected.iter().all(Option::is_none) {
                 self.send(12, json!(["set_property", "pause", false]))?;
             }
         } else if id == 12 {
@@ -232,4 +252,30 @@ fn use_runtime_stream_ids() {
     assert_eq!(selected_id(&tracks, "audio", 5).unwrap(), 21);
     assert!(selected_id(&tracks, "audio", 2).is_err());
     assert!(selected_id(&json!([tracks[0], tracks[0]]), "audio", 5).is_err());
+}
+
+#[test]
+fn verify_readback_before_resuming() {
+    let (tx, _) = std::sync::mpsc::sync_channel(8);
+    let mut cmd = Command::new("mpv");
+    let mut ipc = Ipc::attach(
+        &mut cmd,
+        Selection {
+            audio: 5,
+            subtitle: -1,
+        },
+    )
+    .unwrap();
+    ipc.event(
+        json!({"request_id":10,"error":"success","data":[{"type":"audio","ff-index":5,"id":7}]}),
+        &tx,
+    )
+    .unwrap();
+    ipc.event(json!({"request_id":11,"error":"success"}), &tx)
+        .unwrap();
+    assert!(
+        ipc.event(json!({"request_id":13,"error":"success","data":2}), &tx)
+            .is_err()
+    );
+    assert!(!ipc.ready);
 }

@@ -2,7 +2,15 @@
 
 ## Current stage
 
-Inspector layout complete after task commit 113cabe. Changes in ui/main.slint, ui/style.slint, src/controller.rs, src/view.rs, docs, README and checkpoints. Formatting, debug build, 16 tests and staged installer checks passed. Six external tests skipped. No live GNOME verification. Track gears are disabled. Next read TRACK_SELECTION.md and implement the resolver and settings. Use git log -1 for this layout commit.
+Review repairs verified. Begin automatic track resolver.
+
+Last synchronized commit b1f2c94130aeacbc57b38ff5c7162badc5fc5559. See git log -1 for the latest checkpoint.
+
+Files: src/config.rs, src/media.rs, src/controller.rs, src/mpv.rs, src/playback.rs, src/hdr.rs, ui/main.slint, tests/lifecycle.rs.
+
+Checks: 22 baseline tests, 4 failures reproduced before fixes, all 27 extended checks now pass including MPV and VLC.
+
+Next: Add typed preferences, language normalization, title and flag evidence plus resolver fixtures. No live GNOME session or hardware HDR.
 
 ## Previous release stage
 

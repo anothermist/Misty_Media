@@ -372,3 +372,30 @@ fn real_vlc_mkv() {
         }
     }
 }
+
+#[test]
+fn failed_player_and_disable_keep_recovery_marker() {
+    let f = Fixture::new("dual-failure");
+    let mut r = f.req();
+    r.settings.disable = f.script(
+        "failed cleanup",
+        r#"echo attempted >> "$(dirname "$0")/events"
+exit 2"#,
+    );
+    fs::remove_file(&r.app.program).unwrap();
+    let err = r.run(&AtomicBool::new(false), &f.tx).unwrap_err();
+    assert!(hdr::pending(&f.root));
+    assert_eq!(f.events(), "on\nattempted\n");
+    assert!(err.to_string().contains("cleanup"), "{err}");
+}
+
+#[test]
+fn cancelled_before_launch_never_owns_hdr() {
+    let f = Fixture::new("early-stop");
+    assert_eq!(
+        f.req().run(&AtomicBool::new(true), &f.tx).unwrap(),
+        End::Exited
+    );
+    assert!(f.events().is_empty());
+    assert!(!hdr::pending(&f.root));
+}

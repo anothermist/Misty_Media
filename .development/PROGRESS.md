@@ -38,3 +38,5 @@ Added the v0.0.1 GitHub installer and system-wide installation option. Staged te
 The local v0.0.1 tag fixture built in release mode via install.sh and passed staged desktop validation and the installed version check. Verified build inputs match 4c13925. Public release pending.
 
 Console now occupies a separate page. Independent track lists, equal header buttons, explicit HDR caption, script guidance and bottom launchers passed offscreen rendering.
+
+- [x] MPV aid and sid readback before unpause, unique stream indices, extension-safe TOML overlay, symlink playback identity checks, cleanup failure reporting. All 27 extended tests passed.
