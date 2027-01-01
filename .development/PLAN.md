@@ -66,3 +66,6 @@ Do not repeat completed research.
 
 ## Release 0.0.1
 Verify staged user and system installations, confirm the tagged build and record the exact publication procedure.
+
+## Track selection revision
+Complete the compact inspector and console split, then follow TRACK_SELECTION.md for automatic selection and full engineering review.

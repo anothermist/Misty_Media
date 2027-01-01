@@ -36,3 +36,5 @@ outlive the launcher process and cannot reliably own automatic HDR.
 
 ## Release 0.0.1
 Build from the version tag without privilege. Use sudo only for final system file installation and desktop cache updates. Preserve the existing per-user checkout installer.
+
+Keep the two settings gears disabled until preferences can be saved and honored. Preserve the distinction between the Default and Forced flags.

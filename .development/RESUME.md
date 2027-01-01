@@ -62,3 +62,4 @@ selection is gated on two probes agreeing on Matroska order. Backgrounding
 scripts cannot provide a reliable playback lifetime. A forced kill or
 power loss can leave a pending HDR marker. Check the display and use the
 manual Disable action when safe. No physical HDR scripts ran here.
+Starting inspector layout revision at 995e18c. Modify ui/main.slint, ui/style.slint and snapshot tests. Build pending. Preserve track IDs and stop controls. Next verify independent scroll areas.
