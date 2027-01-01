@@ -2,15 +2,15 @@
 
 ## Current stage
 
-Both dialogs and selection previews implemented. Begin keyboard, concurrency and end-to-end review.
+Concurrency and keyboard fixes verified. Final build and integration checks in progress.
 
-Last synchronized commit 08323edfc0b4ecc5f285b7e5acb64715480cdeaf. See git log -1 for the latest checkpoint.
+Last synchronized commit 3d241ad43c49d89c4e83d7853e97955b344ebb3d. See git log -1 for the latest checkpoint.
 
-Files: src/controller.rs, src/view.rs, src/preferences.rs, src/main.rs, ui/main.slint, README.md, docs.
+Files: src/config.rs, src/controller.rs, src/preferences.rs, ui/main.slint, tests/lifecycle.rs.
 
-Checks: Debug build and all three controller and render tests passed. Captured 960x620, 1250x824 and 1880x980 with 22 tracks. Simulated 150% scale passed.
+Checks: Strict Clippy, 14 unit, 4 controller and UI, 13 lifecycle tests passed. MPV played tracks chosen from saved preferences with dummy outputs.
 
-Next: Exercise Tab navigation and async settings writes. Verify release, strict Clippy, combined tests and staged install. No live GNOME session or hardware HDR.
+Next: Finish combined suite, verify staged debug and release installers, then update the handoff. No live GNOME session or hardware HDR.
 
 ## Previous release stage
 

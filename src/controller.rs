@@ -38,6 +38,7 @@ enum ResultView {
     Media(Box<Inspected>),
     Picked(i32, Option<PathBuf>),
     Finished(End),
+    Saved(Box<Config>),
     Manual,
     Trashed,
 }
@@ -233,9 +234,13 @@ impl State {
         ui.set_modal(2)
     }
     fn save(&mut self, ui: &MainWindow) -> Result<(), String> {
-        // Reload to retain other slots changed by a second window.
-        let mut cfg = Config::load(&self.dir).map_err(|e| e.to_string())?;
-        match ui.get_modal() {
+        if self.job.is_some() {
+            return Err("A task is in progress".into());
+        }
+        let dialog = ui.get_modal();
+        let mut draft = self.cfg.clone();
+        let mut slot = None;
+        match dialog {
             1 => {
                 let c = self.current.as_ref().ok_or("Open a file first")?;
                 let script = ui.get_script().to_string();
@@ -252,7 +257,7 @@ impl State {
                     }
                     script
                 };
-                cfg.set(c.media.kind, self.editing, key);
+                slot = Some((c.media.kind, self.editing, key));
             }
             2 => {
                 let hdr = Hdr {
@@ -266,16 +271,37 @@ impl State {
                 {
                     return Err("Automatic HDR needs two valid executable paths".into());
                 }
-                cfg.hdr = hdr;
+                draft.hdr = hdr;
             }
-            preferences::AUDIO | preferences::SUBTITLES => preferences::apply(ui, &mut cfg)?,
+            preferences::AUDIO | preferences::SUBTITLES => preferences::apply(ui, &mut draft)?,
             _ => return Err("Invalid dialog".into()),
         }
-        cfg.save(&self.dir).map_err(|e| e.to_string())?;
-        self.cfg = cfg;
+        let dir = self.dir.clone();
+        self.launch(ui, true, move || {
+            let updated = Config::update(&dir, move |cfg| {
+                if let Some((kind, index, key)) = slot {
+                    cfg.set(kind, index, key);
+                } else {
+                    match dialog {
+                        2 => cfg.hdr = draft.hdr,
+                        preferences::AUDIO => cfg.audio_track = draft.audio_track,
+                        preferences::SUBTITLES => cfg.subtitle_track = draft.subtitle_track,
+                        _ => unreachable!(),
+                    }
+                }
+            })
+            .map_err(|e| e.to_string())?;
+            Ok(ResultView::Saved(Box::new(updated)))
+        });
+        Ok(())
+    }
+    fn saved(&mut self, ui: &MainWindow, cfg: Config) {
+        let old = std::mem::replace(&mut self.cfg, cfg);
         if let Some(c) = &self.current {
             let slot = ui.get_slot();
-            view::launchers(ui, &self.cfg, &c.media, &c.apps);
+            if old.slots(c.media.kind) != self.cfg.slots(c.media.kind) {
+                view::launchers(ui, &self.cfg, &c.media, &c.apps);
+            }
             preferences::resolve(ui, &self.cfg, &c.media);
             if ui.get_modal() == 1 {
                 ui.set_slot(self.editing as i32)
@@ -286,7 +312,6 @@ impl State {
         ui.set_auto_hdr(self.cfg.hdr.auto);
         ui.set_modal(0);
         message(ui, "Settings saved");
-        Ok(())
     }
     fn manual(&mut self, ui: &MainWindow, on: bool) {
         let file = if on {
@@ -380,6 +405,7 @@ impl State {
                     },
                 );
             }
+            Ok(ResultView::Saved(cfg)) => self.saved(ui, *cfg),
             Ok(ResultView::Manual) => ui.set_status("Script finished".into()),
             Ok(ResultView::Trashed) => {
                 self.current = None;
@@ -576,6 +602,8 @@ mod tests {
         state.configure(&ui, 2);
         ui.set_script(script.to_str().unwrap().into());
         state.save(&ui).unwrap();
+        assert!(ui.get_busy(), "Disk writes must run on a worker");
+        wait(&mut state, &ui);
         assert_eq!(
             Config::load(&dir).unwrap().slots(Kind::Video)[2],
             script.to_str().unwrap()
@@ -654,6 +682,7 @@ mod tests {
         ui.set_use_preferences(true);
         assert_eq!(ui.get_sub_style(), 0);
         state.save(&ui).unwrap();
+        assert!(ui.get_busy(), "Disk writes must run on a worker");
         wait(&mut state, &ui);
         assert_eq!(ui.get_effective_sid(), 9);
         ui.set_sid(-2);
@@ -663,6 +692,7 @@ mod tests {
         ui.set_use_preferences(true);
         ui.set_languages("rus".into());
         state.save(&ui).unwrap();
+        assert!(ui.get_busy(), "Disk writes must run on a worker");
         wait(&mut state, &ui);
         assert_eq!(ui.get_slot(), 1);
         assert_eq!(ui.get_effective_sid(), -2);
@@ -674,6 +704,7 @@ mod tests {
         preferences::open(&ui, &state.cfg, preferences::SUBTITLES);
         ui.set_sub_style(1);
         state.save(&ui).unwrap();
+        assert!(ui.get_busy(), "Disk writes must run on a worker");
         wait(&mut state, &ui);
         assert_eq!(ui.get_effective_sid(), 9);
         ui.set_sid(-1);

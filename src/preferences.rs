@@ -86,3 +86,35 @@ pub fn resolve(ui: &MainWindow, cfg: &Config, media: &Media) {
     ui.set_audio_reason(a.reason.into());
     ui.set_sub_reason(s.reason.into());
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use slint::{
+        ComponentHandle, PhysicalSize,
+        platform::{self, Key, WindowEvent},
+    };
+
+    #[test]
+    fn keyboard_toggle_then_tab_into_languages() {
+        platform::set_platform(Box::new(crate::view::tests::Offscreen)).unwrap();
+        let ui = MainWindow::new().unwrap();
+        ui.show().unwrap();
+        ui.window().set_size(PhysicalSize::new(960, 620));
+        open(&ui, &Config::default(), SUBTITLES);
+        ui.window().take_snapshot().unwrap();
+        let press = |text: slint::SharedString| {
+            ui.window()
+                .dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+            ui.window()
+                .dispatch_event(WindowEvent::KeyReleased { text });
+        };
+        press(Key::Space.into());
+        assert!(ui.get_use_preferences());
+        press(Key::Tab.into());
+        for c in ["r", "u", "s"] {
+            press(c.into());
+        }
+        assert_eq!(ui.get_languages(), "rus");
+    }
+}

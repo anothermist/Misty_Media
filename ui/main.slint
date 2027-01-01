@@ -249,6 +249,7 @@ export component MainWindow inherits Window {
     if root.modal == 6 || root.modal == 7: Rectangle {
         background: #000b;
         TouchArea {}
+        init => { automatic.focus(); }
         Panel {
             width: 574px; height: 438px;
             background: #101010; border-color: #555;
@@ -258,13 +259,13 @@ export component MainWindow inherits Window {
                     height: 30px; font-size: 19px; font-weight: 650;
                     text: root.modal == 6 ? "Audio preferences" : "Subtitle preferences";
                 }
-                Switch {
+                automatic := Switch { enabled: !root.busy;
                     text: "Select tracks automatically"; checked <=> root.use-preferences;
                 }
                 HorizontalLayout {
                     spacing: 10px; height: 36px;
                     Label { text: "Languages"; width: 146px; }
-                    LineEdit {
+                    LineEdit { enabled: !root.busy;
                         accessible-label: "Languages in priority order";
                         text <=> root.languages; placeholder-text: "rus, ukr, eng";
                     }
@@ -275,31 +276,31 @@ export component MainWindow inherits Window {
                     HorizontalLayout {
                         spacing: 10px; height: 36px;
                         Label { text: "Preferred title"; width: 146px; }
-                        LineEdit {
+                        LineEdit { enabled: !root.busy;
                             accessible-label: "Preferred title or studio";
                             text <=> root.preferred-title; placeholder-text: "Studio or title fragment";
                         }
                     }
-                    Switch { text: "Exclude commentary"; checked <=> root.skip-commentary; }
-                    Switch { text: "Exclude audio description"; checked <=> root.skip-description; }
-                    Switch { text: "Try the default track if no language matches"; checked <=> root.default-fallback; }
+                    Switch { enabled: !root.busy; text: "Exclude commentary"; checked <=> root.skip-commentary; }
+                    Switch { enabled: !root.busy; text: "Exclude audio description"; checked <=> root.skip-description; }
+                    Switch { enabled: !root.busy; text: "Try the default track if no language matches"; checked <=> root.default-fallback; }
                 }
                 if root.modal == 7: VerticalLayout {
                     spacing: 8px;
                     HorizontalLayout {
                         height: 36px; spacing: 10px;
                         Label { width: 146px; text: "Subtitle type"; }
-                        ComboBox { accessible-label: "Subtitle type"; model: ["Full", "Forced"]; current-index <=> root.sub-style; }
+                        ComboBox { enabled: !root.busy; accessible-label: "Subtitle type"; model: ["Full", "Forced"]; current-index <=> root.sub-style; }
                     }
                     HorizontalLayout {
                         height: 36px; spacing: 10px;
                         Label { width: 146px; text: "SDH"; }
-                        ComboBox { accessible-label: "SDH preference"; model: ["No preference", "Prefer SDH", "Avoid SDH"]; current-index <=> root.sdh; }
+                        ComboBox { enabled: !root.busy; accessible-label: "SDH preference"; model: ["No preference", "Prefer SDH", "Avoid SDH"]; current-index <=> root.sdh; }
                     }
                     HorizontalLayout {
                         height: 36px; spacing: 10px;
                         Label { width: 146px; text: "If no match"; }
-                        ComboBox { accessible-label: "If no subtitle matches"; model: ["Off", "Player default"]; current-index <=> root.sub-fallback; }
+                        ComboBox { enabled: !root.busy; accessible-label: "If no subtitle matches"; model: ["Off", "Player default"]; current-index <=> root.sub-fallback; }
                     }
                     Muted { height: 20px; text: "Unclear or conflicting subtitle types are skipped."; }
                 }
@@ -312,10 +313,10 @@ export component MainWindow inherits Window {
                 }
                 HorizontalLayout {
                     height: 38px; spacing: 8px;
-                    Button { text: "Reset"; clicked => { root.reset-preferences(); } }
+                    Button { enabled: !root.busy; text: "Reset"; clicked => { root.reset-preferences(); } }
                     Rectangle { horizontal-stretch: 1; }
-                    Button { text: "Cancel"; clicked => { root.cancel(); } }
-                    Button { text: "Save"; primary: true; clicked => { root.save(); } }
+                    Button { enabled: !root.busy; text: "Cancel"; clicked => { root.cancel(); } }
+                    Button { enabled: !root.busy; text: "Save"; primary: true; clicked => { root.save(); } }
                 }
             }
         }

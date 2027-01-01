@@ -44,3 +44,5 @@ Console now occupies a separate page. Independent track lists, equal header butt
 - [x] Typed audio and subtitle preferences, alias normalization, SDH ranking, title and disposition evidence, language priority and conservative fallback. Seven dedicated resolver tests passed.
 
 - [x] UI, setting drafts, player fallback, manual overrides, reasons, 22-track renders at three sizes and a simulated scale change.
+
+- [x] Keyboard draft editing, serialized background writes, concurrent edits and generated MKV with automatic MPV selection.

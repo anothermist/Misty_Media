@@ -163,8 +163,28 @@ fn real_mpv() {
             ])
             .arg(&srt)
             .args([
-                "-map", "0", "-map", "1", "-map", "1", "-map", "2", "-c:v", "mpeg4", "-c:a", "aac",
-                "-c:s", "srt"
+                "-map",
+                "0",
+                "-map",
+                "1",
+                "-map",
+                "1",
+                "-map",
+                "2",
+                "-c:v",
+                "mpeg4",
+                "-c:a",
+                "aac",
+                "-c:s",
+                "srt",
+                "-metadata:s:a:0",
+                "language=eng",
+                "-metadata:s:a:1",
+                "language=rus",
+                "-metadata:s:s:0",
+                "language=rus",
+                "-metadata:s:s:0",
+                "title=Full"
             ])
             .arg(&r.file)
             .status()
@@ -180,10 +200,19 @@ fn real_mpv() {
     );
     r.app = apps::custom(&wrapper);
     r.app.adapter = Adapter::Mpv;
+    use misty_media::{config::Config, selection};
+    let cfg = Config::update(&f.root, |cfg| {
+        cfg.audio_track.enabled = true;
+        cfg.audio_track.languages = vec!["ru".into()];
+        cfg.subtitle_track.enabled = true;
+        cfg.subtitle_track.languages = vec!["ru".into()];
+    })
+    .unwrap();
     r.selection = Selection {
-        audio: 2,
-        subtitle: 3,
+        audio: selection::audio(&m.tracks, &cfg.audio_track).index,
+        subtitle: selection::subtitle(&m.tracks, &cfg.subtitle_track).index,
     };
+    assert_eq!((r.selection.audio, r.selection.subtitle), (2, 3));
     let result = r.run(&AtomicBool::new(false), &f.tx);
     let output = f.rx.try_iter().collect::<Vec<_>>();
     eprintln!("{result:?} {output:?}");
@@ -397,5 +426,15 @@ fn cancelled_before_launch_never_owns_hdr() {
         End::Exited
     );
     assert!(f.events().is_empty());
+    assert!(!hdr::pending(&f.root));
+}
+
+#[test]
+fn nonzero_player_exit_releases_hdr_once() {
+    let f = Fixture::new("crash");
+    let mut r = f.req();
+    r.app = apps::custom(&f.script("crash", "exit 5"));
+    assert!(r.run(&AtomicBool::new(false), &f.tx).is_err());
+    assert_eq!(f.events(), "on\noff\n");
     assert!(!hdr::pending(&f.root));
 }

@@ -78,7 +78,36 @@ impl Config {
             Err(e) => Err(e),
         }
     }
-    pub fn save(&self, root: &Path) -> io::Result<()> {
+    /// Serialize the complete read-modify-rename cycle across inspector windows.
+    pub fn update(root: &Path, edit: impl FnOnce(&mut Self)) -> io::Result<Self> {
+        fs::create_dir_all(root)?;
+        let guard = OpenOptions::new()
+            .create(true)
+            .truncate(false)
+            .mode(0o600)
+            .write(true)
+            .open(root.join("settings.lock"))?;
+        for attempt in 0..=50 {
+            match guard.try_lock() {
+                Ok(()) => break,
+                Err(fs::TryLockError::WouldBlock) if attempt < 50 => {
+                    std::thread::sleep(std::time::Duration::from_millis(10))
+                }
+                Err(fs::TryLockError::WouldBlock) => {
+                    return Err(io::Error::other(
+                        "Another window is saving settings. Try again.",
+                    ));
+                }
+                Err(fs::TryLockError::Error(e)) => return Err(e),
+            }
+        }
+        let mut cfg = Self::load(root)?;
+        edit(&mut cfg);
+        cfg.save(root)?;
+        guard.unlock()?;
+        Ok(cfg)
+    }
+    fn save(&self, root: &Path) -> io::Result<()> {
         fs::create_dir_all(root)?;
         // Overlay known fields onto the most recent document. Keep extension
         // tables and values even inside sections managed by this version.
@@ -155,4 +184,19 @@ fn retain_unknown_sections_and_keys() {
     assert_eq!(data["extra"].as_integer(), Some(7));
     assert_eq!(data["hdr"]["future"].as_bool(), Some(true));
     assert_eq!(data["other"]["x"].as_str(), Some("keep"));
+}
+
+#[test]
+fn concurrent_edits_preserve_both_sections() {
+    let dir = env::temp_dir().join(format!("misty-two-windows-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    std::thread::scope(|scope| {
+        let handle =
+            scope.spawn(|| Config::update(&dir, |c| c.audio_track.enabled = true).unwrap());
+        Config::update(&dir, |c| c.subtitle_track.enabled = true).unwrap();
+        handle.join().unwrap();
+    });
+    let cfg = Config::load(&dir).unwrap();
+    assert!(cfg.audio_track.enabled && cfg.subtitle_track.enabled);
+    fs::remove_dir_all(dir).unwrap();
 }

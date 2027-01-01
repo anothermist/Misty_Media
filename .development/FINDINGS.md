@@ -100,3 +100,12 @@ indices could be negative, repeated or exceed Slint's i32. A symlink
 had no identity guard between probing and HDR launch. Configuration rewrites
 dropped unknown keys. Saving any dialog reset the active launcher. An image
 incorrectly gained an empty audio panel. The property popup could hide Stop.
+
+The first keyboard test failed because the modal did not move focus onto
+the switch. Automatic focus now permits Space, Tab, typing a language.
+UI writes previously performed fsync on the main thread. The worker now
+locks the whole read-modify-write, reloads the latest config and changes
+only one section. Concurrent test edits retained both preference sections.
+A generated MKV with an English first audio track, Russian second audio
+and Russian Full subtitle resolved through Config, normalized metadata
+and MPV IPC to aid 2 and sid 1. MPV accepted both before playback.
