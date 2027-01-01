@@ -33,3 +33,6 @@ Use VLC type-specific ordinals for Matroska streams only when the two
 probes agree. Reject selections with missing stream indices. Keep the
 Clapper adapter on its own player defaults. Its application instance may
 outlive the launcher process and cannot reliably own automatic HDR.
+
+## Release 0.0.1
+Build from the version tag without privilege. Use sudo only for final system file installation and desktop cache updates. Preserve the existing per-user checkout installer.

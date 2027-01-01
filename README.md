@@ -37,7 +37,32 @@ shorter raster edges to accommodate portraits and cropped films. The exact
 pixel size appears below the class. Unknown properties stay empty or show
 a dash.
 
-## Desktop integration
+## Install version 0.0.1 from GitHub
+
+Once the v0.0.1 tag is published, install Git and the build requirements above.
+Run as a regular user. The installer checks out the tag in a temporary directory
+and builds from source with Cargo.lock. Only the final system installation
+uses sudo. The first build can take several minutes.
+
+```sh
+# Run on (DESKTOP)
+(
+    set -eu
+    script=$(mktemp)
+    trap 'rm -f "$script"' EXIT
+    curl -fsSL https://raw.githubusercontent.com/anothermist/Misty_Media/v0.0.1/install.sh -o "$script"
+    sh "$script" --system
+    /usr/local/bin/misty-media --version
+)
+```
+
+Use `--user` instead of `--system` to install under your account.
+System files go under `/usr/local/bin`, `/usr/local/share/applications`
+and `/usr/local/share/icons/hicolor/scalable/apps`. A previous user installation
+can take precedence. Check `type -a misty-media` if you see an older version.
+Neither mode changes default MIME associations.
+
+## Desktop integration from a checkout
 
 ```sh
 # Run on (DESKTOP)

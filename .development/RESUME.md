@@ -2,13 +2,13 @@
 
 ## Current stage
 
-Header and About dialog complete for 0.0.1, based on 86fd006. Cargo files, controller, view, Slint UI, README and snapshots updated. Offline debug build and 16 tests passed, six external checks skipped. Next verify the system installer in staging. No release published.
-
-Previous build 0.1.0 is ready for a GNOME workstation test on branch
-`development/media-inspector`. Last tested implementation commit
-`089a51a37dde1d1da48886f561c9efa06e54996d`. The follow-up commit changes
-only .development/PROGRESS.md, .development/FINDINGS.md and this file.
-Use `git log -1 --oneline` for the latest documentation revision.
+Preparing release 0.0.1 on development/media-inspector. Last tested UI commit
+9c0498c19633970c5ccf032f9934e144638b4c78. Cargo version, Open placement,
+About panel and screenshots updated. Debug build and 16 tests passed.
+Working files include install.sh, packaging/install.sh, tests/install.sh,
+README.md and .development notes. Both staged scopes passed. Finish the
+offline tag build and confirm the installed version before publishing.
+The public tag and release are pending the maintainer's command.
 
 The implementation includes Cargo.toml, Cargo.lock, build.rs, src/*.rs,
 ui/*.slint, ui/misty-media.svg, tests/lifecycle.rs and packaging/.
@@ -17,7 +17,7 @@ The most recent implementation added src/vlc.rs and the Matroska order
 gate in the media, view, controller and playback modules. No intended local
 changes remain outside Git.
 
-## Verified
+## Previous verification before the version change
 
 - Rust 1.101.0, Slint 1.19.1, Linux x86_64 on a separate build host.
 - cargo fmt --check and cargo clippy --locked --all-targets -- -D warnings.

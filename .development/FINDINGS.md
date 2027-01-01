@@ -88,3 +88,6 @@ desktop-file-validate accepted the desktop entry. The cache included MKV,
 JPEG and MP3, and a pre-existing default association file stayed unchanged.
 The final UI screenshot includes MPV, Clapper and VLC icons discovered from
 the installed test packages. Clapper still needs a graphical session test.
+
+## Release 0.0.1
+The application lives on development/media-inspector. Target the tested commit explicitly when creating the release. Main has no installer at this checkpoint.

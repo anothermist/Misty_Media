@@ -32,3 +32,5 @@
   tests, formatting, strict Clippy and staging completed for 089a51a.
 - [ ] Verify target GNOME shell, display switching and Clapper window handoff.
 Updated header, About dialog and Cargo version to 0.0.1. Verified snapshots at 960 and 1250 pixels.
+
+Added the v0.0.1 GitHub installer and system-wide installation option. Staged tests cover both scopes, Exec paths, icons, invalid flags, missing binaries and existing MIME defaults.

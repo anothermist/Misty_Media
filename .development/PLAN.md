@@ -63,3 +63,6 @@ Do not repeat completed research.
 - Verify Delete only offers confirmed Trash for the interrupted original.
 - Check UI at multiple sizes, build, format, test and lint. Separate host
   validation from checks still needed on a GNOME Wayland workstation.
+
+## Release 0.0.1
+Verify staged user and system installations, confirm the tagged build and record the exact publication procedure.
