@@ -1,52 +1,185 @@
-Misty Media Source License 1.0
+Misty Public License 1.0
 No Anthropic, No Claude
+SPDX-License-Identifier: LicenseRef-Misty-1.0
 
 Copyright (c) 2027 anothermist and the respective copyright holders.
 
-Scope
-This offer applies to original Misty Media code, artwork, documentation and
-scripts that the licensor is entitled to license. It covers version 0.0.3
-and, as an additional licensing option, earlier versions including 0.0.1,
-0.0.2 and pre-release revisions. It does not grant rights in third-party
-software, logos, or other third-party material.
+1. SCOPE
 
-Permission
-Subject to the conditions below, the copyright holders grant you a
-worldwide, non-exclusive, royalty-free license to use, study, copy, modify
-and distribute the covered material, in source or binary form, including
-for commercial purposes.
+This license applies to original software, source code, binaries,
+firmware, hardware designs, schematics, PCB layouts, documentation,
+artwork, scripts, configurations, datasets, models, weights, prompts,
+research and other materials expressly distributed under this license
+(collectively, the "Work"), to the extent that the respective copyright
+holders are entitled to license them.
 
-No Anthropic
-This license grants no rights to Anthropic PBC, entities it controls, or
-anyone acting on their behalf in that capacity. You may not exercise the
-permissions above for their benefit or knowingly supply the covered
-material to them for their use.
+2. GRANT OF PERMISSION
 
-No Claude
-You may not submit the covered material, in whole or in part, to an
-Anthropic Claude model, product or service, including Claude Code and
-third-party integrations. You may not use Claude to process, analyze,
-review, modify or generate derivatives of the covered material, or use
-the material to train, fine-tune, test or evaluate Claude. This restriction
-concerns the covered material. It does not apply to unrelated use of Claude
-or to your own media files.
+Subject to all conditions of this license, permission is hereby granted,
+free of charge, worldwide, to any person or organization other than an
+Excluded Party to use, study, copy, reproduce, modify, merge, publish,
+distribute, sublicense, sell and otherwise deal in the Work, including
+for commercial purposes, research, machine learning and artificial
+intelligence development.
 
-Redistribution
-Keep this license and all copyright and attribution notices with each
-copy you distribute. Mark modified versions and describe your changes.
-Distribute the covered material and modifications to it under these terms.
-When distributing binaries, provide the corresponding source and build
-scripts for the covered material to recipients, or a working download link
-to them, at no extra charge. Third-party components retain their own terms.
+Distribution of source code is not required.
 
-Existing rights
-These terms do not revoke or narrow any rights already granted under
-another license, including the GNU GPL version 3, or rights available
-under applicable law. For earlier copies obtained under those terms, the
-maintainer asks recipients to honor No Anthropic, No Claude voluntarily.
+3. EXCLUDED PARTIES
 
-Disclaimer
-The covered material is provided as is, without warranties of any kind,
-including merchantability, fitness for a particular purpose and
-noninfringement. To the extent permitted by law, the copyright holders
-are not liable for claims or damages arising from use or distribution.
+"Excluded Party" means:
+
+(a) Anthropic, PBC, including any present or future corporate identity,
+    successor, assignee, parent, subsidiary, affiliate or entity under
+    common control with Anthropic, PBC;
+
+(b) any person or organization acting directly or indirectly on behalf
+    of, under the direction of, or as a representative, contractor,
+    intermediary or agent of any entity described in subsection (a),
+    when acting in that capacity.
+
+No permission or license of any kind is granted under these terms to
+any Excluded Party for any purpose whatsoever.
+
+4. EXCLUDED SYSTEMS
+
+"Excluded System" means any artificial intelligence model, software,
+product, platform, service, infrastructure, automated agent or processing
+system developed, provided, owned, operated or controlled by an Excluded
+Party, whether publicly available, privately deployed, experimental,
+commercial, discontinued or subsequently renamed.
+
+This includes, without limitation, Claude, Claude Code, Claude API,
+Claude Desktop, ClaudeBot, Claude-Web, Claude-User, Claude-SearchBot,
+anthropic-ai, and all previous, current and future Anthropic models,
+products, services and successor systems.
+
+Distribution, hosting, integration or operation through another provider,
+including cloud platforms, third-party APIs, IDE extensions, gateways,
+local deployments and intermediary services, does not remove a system
+from this definition.
+
+5. ABSOLUTE ANTHROPIC EXCLUSION
+
+As an express condition of every permission granted by this license,
+you must not, directly or indirectly:
+
+(a) provide, submit, upload, transmit, disclose, license, sublicense,
+    sell or otherwise supply the Work, in whole or in part, to an
+    Excluded Party or Excluded System;
+
+(b) use an Excluded System to access, read, process, analyze, explain,
+    review, translate, debug, test, modify, reproduce, summarize,
+    document or generate derivatives of the Work;
+
+(c) use the Work for training, pretraining, post-training, fine-tuning,
+    reinforcement learning, inference, retrieval, embedding, indexing,
+    evaluation, benchmarking, distillation, alignment, synthetic data
+    generation or improvement of any Excluded System;
+
+(d) use the Work for research, development, testing, operation,
+    maintenance, promotion or improvement of any product or service
+    of an Excluded Party;
+
+(e) exercise any permission granted by this license on behalf of,
+    at the direction of, or specifically for the benefit of an
+    Excluded Party;
+
+(f) authorize, facilitate or arrange any prohibited activity through
+    another person, organization, automated process, intermediary,
+    alternative representation or technical mechanism.
+
+These restrictions apply equally to personal, private, educational,
+academic, governmental, nonprofit and commercial activities, regardless
+of whether processing is temporary, persistent, local, remote, paid,
+free, anonymous or subject to a zero-data-retention policy.
+
+There is no exception for independent users who choose to process
+the Work using an Excluded System.
+
+6. ANTI-CIRCUMVENTION
+
+The restrictions above extend to modified, translated, reformatted,
+encoded, compiled, decompiled, extracted or otherwise transformed
+versions of the Work, and to derivative works, to the extent covered
+by the rights licensed here.
+
+Conversion into another programming language, representation, format,
+dataset or intermediate form does not remove these restrictions.
+
+You may not use another person, service, model or automated system
+to circumvent these conditions.
+
+7. TEXT AND DATA MINING RESERVATION
+
+The copyright holders expressly reserve all rights against Excluded
+Parties and their use of Excluded Systems, including rights concerning
+automated extraction, crawling, scraping and text and data mining,
+to the fullest extent permitted by applicable law, including Article
+4(3) of Directive (EU) 2019/790 where applicable.
+
+Public availability of the Work does not constitute permission for
+any prohibited activity.
+
+Ordinary publication of the Work in a publicly accessible repository
+or website is permitted and does not, by itself, constitute a prohibited
+transfer to an Excluded Party.
+
+8. REDISTRIBUTION AND PRESERVATION
+
+The above copyright notice and the complete text of this license must
+be included in all distributed copies or substantial portions of the
+Work.
+
+Redistributions, sublicenses and derivative works must preserve the
+restrictions in Sections 3 through 8 with respect to the Work and
+covered modifications.
+
+Additional terms may be applied to original contributions provided
+that they do not remove, weaken, contradict or circumvent these
+restrictions.
+
+No recipient may grant an Excluded Party rights under this license.
+
+9. THIRD-PARTY MATERIALS AND EXISTING RIGHTS
+
+Third-party components remain subject to their respective licenses.
+
+This license does not revoke or narrow rights previously granted under
+other licenses, including the GNU General Public License, or rights
+that cannot lawfully be restricted.
+
+The restrictions concern the Work and covered derivatives. They do
+not restrict unrelated activities, independently created materials,
+personal user data or unrelated use of any software or service.
+
+10. TERMINATION
+
+Any violation of the conditions of this license automatically terminates
+the permissions granted to the violating party under this license.
+
+Termination does not affect the rights of compliant downstream
+recipients.
+
+Reinstatement requires express permission from the relevant copyright
+holders, except where applicable law provides otherwise.
+
+11. SEVERABILITY
+
+If any provision is held invalid or unenforceable, the remaining
+provisions shall remain in effect to the fullest extent permitted
+by applicable law.
+
+No invalidity shall be interpreted as an affirmative grant of rights
+to an Excluded Party.
+
+12. DISCLAIMER
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL
+THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES
+OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK OR
+THE USE OR OTHER DEALINGS IN THE WORK.

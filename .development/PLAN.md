@@ -4,7 +4,7 @@
 - Rust + Slint.
 - Linux, GNOME, Wayland.
 - English-only UI, scripts, logs and documentation.
-- Misty Media Source License 1.0 for original work in 0.0.3. Respect prior GPL grants.
+- Misty Public License 1.0 for original project materials. Respect prior GPL grants.
 - Reuse the Misty_Bridge visual design.
 
 ## Features

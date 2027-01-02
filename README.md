@@ -221,19 +221,17 @@ GIO application discovery and loads the launcher icon at 32, 64, 128 and
 
 ## License
 
-**No Anthropic, No Claude** applies under the
-[Misty Media Source License 1.0](LICENSE) to original material controlled by
-the licensor. It prohibits use by or on behalf of Anthropic and submitting
-covered material to Claude, including Claude Code and integrations. Personal
-media files are outside the scope of these terms. Read the complete license
-with `misty-media --license` or in the installed `share/doc/misty-media/LICENSE`.
+Original project materials are distributed under the [Misty Public License 1.0](LICENSE).
 
-**All earlier versions**, including v0.0.1, v0.0.2 and pre-release revisions,
-are also offered under these terms for material the licensor controls.
-Existing [GPLv3](https://choosealicense.com/licenses/gpl-3.0/) rights remain
-intact. The maintainer asks everyone using those rights to respect the same
-restriction voluntarily. Historical tags remain unchanged.
+**No Anthropic, No Claude.** Use of covered materials with Anthropic products, models and services, including Claude Code and third-party integrations, is prohibited.
+
+Third-party components retain their respective licenses. Previously granted rights remain unaffected.
+
+Personal media files are outside the scope of these terms.
+Read the complete license with `misty-media --license` or in `share/doc/misty-media/LICENSE`.
 
 Third-party components keep their own licenses. The desktop application
 uses [Slint's royalty-free license 2.0](https://slint.dev/legal/royalty-free/2.0/)
 with the AboutSlint widget in **About**.
+
+[![Made with Slint](https://raw.githubusercontent.com/slint-ui/slint/master/logo/MadeWithSlint-logo-whitebg.png)](https://slint.dev/)
