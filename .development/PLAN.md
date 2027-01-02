@@ -4,7 +4,7 @@
 - Rust + Slint.
 - Linux, GNOME, Wayland.
 - English-only UI, scripts, logs and documentation.
-- GPL-3.0.
+- Misty Public License 1.0.
 - Reuse the Misty_Bridge visual design.
 
 ## Features

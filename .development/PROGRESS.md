@@ -7,3 +7,4 @@
 - [x] Reference UI files located.
 - [x] Persistent development documentation initialized.
 - [ ] Application implementation.
+- [x] Adopt Misty Public License 1.0.
