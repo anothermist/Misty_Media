@@ -1,0 +1,99 @@
+// Geometry and OLED colors follow Misty_Bridge desktop/ui/bridge-style.slint.
+import { Palette } from "std-widgets.slint";
+
+export global Theme {
+    out property <color> muted: #a4a4ae;
+    out property <color> accent: #a67df2;
+    out property <color> cyan: #60cdff;
+    out property <color> green: #67deb4;
+    out property <color> line: #353535;
+    out property <length> gap: 8px;
+    out property <length> row: 36px;
+    out property <length> header: 24px;
+}
+export component Panel inherits Rectangle {
+    background: #080808;
+    border-width: 1px;
+    border-color: Theme.line;
+    border-radius: 4px;
+    clip: true;
+}
+export component Label inherits Text {
+    font-size: 14px;
+    color: #efeff2;
+    vertical-alignment: center;
+    overflow: elide;
+    min-width: 0px;
+}
+export component Muted inherits Label {
+    color: Theme.muted;
+    font-size: 13px;
+}
+export component Head inherits Label {
+    font-size: 13px;
+    font-weight: 650;
+    color: #c9c9cf;
+}
+export component Metric inherits Panel {
+    in property <string> caption;
+    in property <string> value;
+    in property <string> detail;
+    in property <color> tint: #f8f8fa;
+    horizontal-stretch: 1;
+    VerticalLayout {
+        padding-left: 13px; padding-right: 8px; padding-top: 7px; padding-bottom: 7px;
+        Muted { text: root.caption; font-size: 12px; height: 18px; }
+        Label { text: root.value == "" ? "—" : root.value; font-size: 19px; font-weight: 700; color: root.tint; }
+        if root.detail != "": Muted { text: root.detail; height: 18px; }
+    }
+}
+export struct Entry { group: string, label: string, value: string }
+export struct Stream {
+    idx: int, number: string, language: string, title: string,
+    codec: string, channels: string, sample: string, bitrate: string, flags: string,
+}
+export struct Launcher { label: string, logo: image, available: bool, tracks: bool, }
+export component StreamLine inherits Rectangle {
+    in property <Stream> item;
+
+    in property <bool> sub;
+    in property <bool> selected;
+    in property <bool> selectable;
+    callback choose();
+    height: 56px;
+    background: selected ? #251e32 : hit.has-hover && selectable ? #161616 : #0e0e0e;
+    border-radius: 3px;
+    HorizontalLayout {
+        padding-left: 6px; padding-right: 4px; spacing: 5px;
+        Rectangle {
+            width: 17px;
+            Rectangle {
+                width: 14px; height: 14px; border-radius: 7px;
+                border-width: 1px;
+                border-color: !root.selectable ? #383838 : root.selected ? Theme.accent : #868692;
+                if root.selected: Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Theme.accent; }
+            }
+        }
+        VerticalLayout {
+            padding-top: 4px; padding-bottom: 4px;
+            HorizontalLayout {
+                spacing: 6px;
+                Muted { width: 24px; text: "#" + root.item.number; }
+                Label { width: 38px; text: root.item.language; font-weight: 650; color: Theme.cyan; }
+                Label { horizontal-stretch: 1; text: root.item.title; font-weight: 600; }
+            }
+            HorizontalLayout {
+                spacing: 4px;
+                Muted { horizontal-stretch: 1; font-size: 12px;
+                    text: root.item.codec + (root.sub ? "" : "   " + root.item.channels + "   " + root.item.sample + "   " + root.item.bitrate); }
+                if root.item.flags != "": Muted { text: root.item.flags; color: Theme.green; font-size: 12px; }
+            }
+        }
+    }
+    hit := TouchArea { enabled: root.selectable; clicked => { root.choose(); } }
+    accessible-role: radio-button;
+    accessible-label: item.language + " " + item.title;
+    accessible-checked: selected;
+    accessible-enabled: selectable;
+    accessible-action-default => { if (root.selectable) { root.choose(); } }
+}
